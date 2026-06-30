@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CipherShield - Advanced Cybersecurity Platform">
+  <meta name="theme-color" content="#0d1117">
+  <title>CipherShield | Defend. Detect. Dominate.</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Specific styles for Home Page */
+    #hero-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; z-index: 1; }
+    #hex-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -5; pointer-events: none; }
+    /* Navbar Search */
+    .nav-search {
+      display: flex; align-items: center; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 5px 15px; margin-left: 15px; transition: 0.3s;
+    }
+    .nav-search:focus-within { border-color: var(--cyan); box-shadow: 0 0 10px rgba(0,245,255,0.2); }
+    .nav-search input { background: transparent; border: none; color: #fff; font-family: 'Inter'; outline: none; width: 120px; transition: width 0.3s; }
+    .nav-search input:focus { width: 200px; }
+    .search-icon { cursor: pointer; }
+
+    .hero-section { position: relative; height: calc(100vh - 70px); display: flex; align-items: center; z-index: 2; pointer-events: none; }
+    .hero-content { flex: 1; padding-left: 10%; pointer-events: auto; position: relative; z-index: 10; }
+    .hero-3d { flex: 1; position: relative; }
+    
+    .headline { font-size: 4.5rem; color: #fff; margin-bottom: 5px; text-shadow: 0 0 15px var(--cyan), 0 0 35px rgba(0,245,255,0.8); font-weight: 800; letter-spacing: -1px; }
+    .sub-tagline { color: #aaa; font-size: 1rem; margin-bottom: 20px; }
+    
+    .typing-container { font-size: 2rem; margin-bottom: 40px; min-height: 40px; }
+    .typewriter-text { color: var(--purple); border-right: 2px solid var(--purple); animation: blinkCursor 0.7s infinite; }
+    @keyframes blinkCursor { from { border-right-color: var(--purple); } to { border-right-color: transparent; } }
+    
+    .ctas { display: flex; gap: 20px; flex-wrap: wrap; }
+    .btn-demo {
+      padding: 8px 24px; background: transparent; color: #fff; border: 1px solid #fff; border-radius: 20px; font-family: 'Fira Code', sans-serif; cursor: pointer; transition: 0.3s;
+    }
+    .btn-demo:hover { background: #fff; color: var(--base); }
+    
+    .scroll-chevron {
+      position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+      width: 20px; height: 20px; border-bottom: 3px solid var(--cyan); border-right: 3px solid var(--cyan);
+      transform: translateX(-50%) rotate(45deg); animation: bounce 2s infinite; pointer-events: auto; cursor: pointer;
+    }
+    @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) rotate(45deg) translateY(0); } 40% { transform: translateX(-50%) rotate(45deg) translateY(-15px); } 60% { transform: translateX(-50%) rotate(45deg) translateY(-7px); } }
+
+    /* Live Threat Overlay */
+    .live-alert-overlay {
+      position: absolute; top: 20%; right: 10%; background: var(--surface); border: 1px solid rgba(255,62,62,0.3); border-radius: 8px; padding: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); font-family: 'Fira Code', sans-serif; min-width: 250px; pointer-events: auto; animation: slideIn 1s forwards;
+    }
+    @keyframes slideIn { from { transform: translateX(50px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .pulse-dot-red { display: inline-block; width: 10px; height: 10px; background: var(--red); border-radius: 50%; box-shadow: 0 0 10px var(--red); animation: pulseRed 1.5s infinite; margin-right: 10px; }
+    @keyframes pulseRed { 0% { box-shadow: 0 0 0 0 rgba(255,62,62,0.7); } 70% { box-shadow: 0 0 0 10px rgba(255,62,62,0); } 100% { box-shadow: 0 0 0 0 rgba(255,62,62,0); } }
+    
+    /* Dashboard Strip */
+    .dashboard-strip { display: flex; justify-content: space-around; flex-wrap: wrap; padding: 30px 5%; margin-top: -30px; position: relative; z-index: 10; gap: 20px; }
+    .stat-card { text-align: center; padding: 20px; min-width: 180px; flex: 1; }
+    .stat-number { font-size: 2.2rem; color: var(--cyan); font-family: 'Fira Code', sans-serif; transition: 0.3s; }
+    .stat-label { font-size: 0.9rem; color: #aaa; }
+    .stat-flash { color: #fff; text-shadow: 0 0 15px var(--cyan); transform: scale(1.05); }
+    
+    /* Ticker */
+    .cyber-ticker-wrap { width: 100%; overflow: hidden; background: var(--surface); border-top: 1px solid rgba(0, 245, 255, 0.2); border-bottom: 1px solid rgba(0, 245, 255, 0.2); padding: 10px 0; position: relative; z-index: 10; }
+    .cyber-ticker { display: flex; white-space: nowrap; animation: cyberTicker 30s linear infinite; }
+    .cyber-ticker:hover { animation-play-state: paused; }
+    .ticker-item { display: inline-block; padding: 0 40px; font-family: 'Fira Code', sans-serif; font-size: 0.9rem; color: #ccc; }
+    @keyframes cyberTicker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    /* Featured Sections */
+    .featured-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; padding: 50px 5%; position: relative; z-index: 10; }
+    @media (min-width: 1200px) { .featured-grid { grid-template-columns: repeat(4, 1fr); } }
+    .feature-card { padding: 30px; transition: transform 0.3s; display: flex; flex-direction: column; gap: 15px; border-top: 3px solid var(--cyan); }
+    .feature-card:hover { transform: translateY(-10px); }
+    .feature-icon { width: 40px; height: 40px; fill: var(--cyan); }
+    .feature-link { color: var(--cyan); text-decoration: none; font-family: 'Fira Code', sans-serif; margin-top: auto; align-self: flex-start; transition: text-shadow 0.3s; }
+    .feature-link:hover { text-shadow: 0 0 10px var(--cyan); }
+
+    /* Threats Preview */
+    .threats-preview { padding: 50px 5%; position: relative; z-index: 10; }
+    .threats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .threat-card { padding: 20px; }
+    
+    /* Why Choose Section */
+    .why-section { padding: 60px 5%; position: relative; z-index: 10; }
+    .why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin-top: 40px; }
+    .why-card { background: var(--base); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 30px; text-align: center; transition: 0.3s; border-top: 3px solid var(--purple); }
+    .why-card:hover { border-color: var(--cyan); box-shadow: 0 0 15px rgba(0, 245, 255, 0.1); transform: translateY(-5px); }
+    .why-icon { font-size: 2.5rem; color: var(--cyan); margin-bottom: 15px; }
+
+    /* CTA Banner */
+    .cta-banner { background: linear-gradient(135deg, rgba(0,245,255,0.1) 0%, rgba(124,92,191,0.1) 100%); padding: 60px 5%; text-align: center; position: relative; z-index: 10; margin: 50px 0; border-top: 1px solid rgba(0,245,255,0.2); border-bottom: 1px solid rgba(124,92,191,0.2); }
+
+    /* Vuln Table */
+    .vuln-section { padding: 50px 5%; position: relative; z-index: 10; }
+    .vuln-table-container { overflow-x: auto; background: var(--surface); border-radius: 12px; box-shadow: var(--shadow-raised); padding: 20px; }
+    .vuln-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .vuln-table th { color: var(--cyan); font-family: 'Fira Code', sans-serif; padding: 15px; border-bottom: 2px solid rgba(0, 245, 255, 0.2); cursor: pointer; user-select: none; transition: 0.2s; }
+    .vuln-table th:hover { background: rgba(0,245,255,0.1); }
+    .vuln-table td { padding: 15px; color: #ccc; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+    .vuln-table tbody tr:hover { background: rgba(0, 245, 255, 0.05); }
+
+    /* Quick Tools */
+    .quick-tools { display: flex; justify-content: center; flex-wrap: wrap; gap: 30px; padding: 50px 5%; position: relative; z-index: 10; }
+    .tool-wrapper { text-align: center; }
+    .tool-btn { width: 80px; height: 80px; display: flex; justify-content: center; align-items: center; border-radius: 16px; text-decoration: none; margin-bottom: 10px; transition: transform 0.2s, box-shadow 0.2s; }
+    .tool-btn:hover { transform: translateY(-5px); box-shadow: 0 0 15px rgba(0,245,255,0.3); }
+    .tool-btn svg { width: 32px; height: 32px; fill: var(--cyan); }
+    .tool-label { color: #fff; font-family: 'Fira Code', sans-serif; font-size: 0.9rem; }
+
+    /* Partners */
+    .partners-strip { display: flex; justify-content: flex-start; align-items: center; gap: 30px; padding: 40px 0; background: var(--surface); position: relative; z-index: 10; overflow: hidden; border-top: 1px dashed rgba(255,255,255,0.05); border-bottom: 1px dashed rgba(255,255,255,0.05); }
+    .partners-track { display: flex; gap: 30px; animation: scrollPartners 20s linear infinite; width: max-content; }
+    @keyframes scrollPartners { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    .partner-logo { font-family: 'Fira Code', sans-serif; font-size: 1.2rem; color: #888; font-weight: bold; border: 1px solid rgba(255,255,255,0.08); padding: 15px 25px; border-radius: 8px; background: rgba(0,0,0,0.2); }
+    
+    /* Testimonials */
+    .testimonials-section { padding: 60px 5%; position: relative; z-index: 10; }
+    .test-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+    .test-card { background: var(--card); padding: 30px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); box-shadow: var(--shadow-raised); }
+    .test-quote { color: #ccc; font-style: italic; font-size: 1.05rem; margin-bottom: 20px; line-height: 1.6; }
+    .test-author { display: flex; align-items: center; gap: 15px; }
+    .test-avatar { width: 45px; height: 45px; border-radius: 50%; background: rgba(0,245,255,0.1); border: 2px solid var(--cyan); display: flex; justify-content: center; align-items: center; color: var(--cyan); font-family: 'Fira Code', sans-serif; font-weight: bold; }
+    
+    /* Newsletter */
+    .newsletter-section { padding: 80px 5%; position: relative; z-index: 10; text-align: center; }
+    .nl-form { display: flex; justify-content: center; gap: 10px; max-width: 500px; margin: 20px auto; flex-wrap: wrap; }
+    .nl-input { padding: 12px 20px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: #fff; flex: 1; min-width: 200px; }
+    .nl-input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 10px rgba(0,245,255,0.2); }
+    @media (max-width: 768px) {
+      .hero-section { flex-direction: column; text-align: center; height: auto; padding-top: 120px; gap: 40px; }
+      .hero-content { padding-left: 0; padding: 0 5%; }
+      .headline { font-size: 2.2rem; }
+      .typing-container { font-size: 1.1rem; margin-bottom: 30px; }
+      .ctas { justify-content: center; gap: 15px; }
+      .hero-3d { min-height: 250px; width: 100%; }
+      .dashboard-strip { flex-direction: column; padding: 40px 5%; margin-top: 40px; gap: 40px; }
+      .stat-card { width: 100%; }
+      .live-alert-overlay { top: 90px; right: 5%; left: 5%; min-width: unset; text-align: left; padding: 20px; }
+      .featured-grid, .threats-grid, .why-grid, .test-grid { gap: 40px; }
+      .section { padding: 60px 0; }
+    }
+
+    </style>
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <div id="preloader">
+    <svg width="100" height="120" viewBox="0 0 100 120" fill="none">
+        <defs>
+          <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#00f5ff" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="#0099cc" stop-opacity="0.3" />
+          </linearGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+            <feMerge>
+              <feMergeNode in="coloredBlur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <path class="shield-path" d="M50 5 L90 25 L90 70 L50 115 L10 70 L10 25 Z" fill="url(#shieldGrad)" stroke="#00f5ff" stroke-width="2" filter="url(#glow)"/>
+        <path d="M40 50 V 40 C 40 34 60 34 60 40 V 50 H 65 V 80 H 35 V 50 Z" fill="#1a1f2e" stroke="#00f5ff" stroke-width="2"/>
+      </svg>
+    <div class="preloader-text">INITIALIZING...</div>
+  </div>
+
+  <nav>
+    <a href="index.html" class="brand-logo">
+      <svg viewBox="0 0 100 120" fill="none" style="width:32px; height:32px;">
+        <defs>
+          <linearGradient id="shieldGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#00f5ff" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="#0099cc" stop-opacity="0.3" />
+          </linearGradient>
+          <filter id="glow2"><feGaussianBlur stdDeviation="3" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <path d="M50 5 L90 25 L90 70 L50 115 L10 70 L10 25 Z" fill="url(#shieldGrad2)" stroke="#00f5ff" stroke-width="2" filter="url(#glow2)"/>
+        <path d="M40 50 V 40 C 40 34 60 34 60 40 V 50 H 65 V 80 H 35 V 50 Z" fill="#1a1f2e" stroke="#00f5ff" stroke-width="2"/>
+      </svg>
+      CipherShield
+    </a>
+    <div style="display:flex; align-items:center;">
+      <button class="hamburger">☰</button>
+      <ul class="nav-links">
+        <li class="nav-item">
+          <a href="threats.html" class="nav-link">Threats</a>
+          <ul class="dropdown-menu">
+            <li><a href="threats.html" class="dropdown-item">Threat Encyclopedia</a></li>
+            <li><a href="attack-map.html" class="dropdown-item">Attack Map</a></li>
+            <li><a href="history.html" class="dropdown-item">Cyber History</a></li>
+          </ul>
+        </li>
+        <li class="nav-item">
+        <a href="tools.html#tools-grid" class="nav-link">Tools</a>
+        <ul class="dropdown-menu">
+          <li><a href="tools.html#tools-grid" class="dropdown-item">Security Tools</a></li>
+            <li><a href="generator.html" class="dropdown-item">Password Generator</a></li>
+            <li><a href="scanner.html" class="dropdown-item">Vulnerability Scanner</a></li>
+            <li><a href="encryption.html" class="dropdown-item">Encryption Lab</a></li>
+          </ul>
+        </li>
+        <li class="nav-item">
+          <a href="learn.html" class="nav-link">Learn</a>
+          <ul class="dropdown-menu">
+            <li><a href="learn.html" class="dropdown-item">Learning Hub</a></li>
+            <li><a href="glossary.html" class="dropdown-item">Glossary</a></li>
+            <li><a href="hygiene.html" class="dropdown-item">Cyber Hygiene</a></li>
+          </ul>
+        </li>
+        <li class="nav-item"><a href="news.html" class="nav-link">News</a></li>
+        <li class="nav-item"><a href="about.html" class="nav-link">About</a></li>
+      </ul>
+      <div class="nav-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search threats, CVEs...">
+      </div>
+      <a href="scanner.html" class="btn-glow" style="margin-left: 20px;">Get Protected</a>
+    </div>
+  </nav>
+
+
+  <canvas id="hex-canvas"></canvas>
+  <canvas id="hero-canvas"></canvas>
+
+  <section class="hero-section">
+    <div class="hero-content">
+      <h1 class="headline">Defend. Detect.<br>Dominate.</h1>
+      <p class="sub-tagline">Trusted by 50,000+ security professionals worldwide</p>
+      <div class="typing-container">
+        <span class="typewriter-text"></span>
+      </div>
+      <div class="ctas">
+        <a href="threats.html" class="btn-glow">Explore Threats</a>
+        <a href="learn.html" class="btn-glow" style="border-color: var(--purple); color: var(--purple);">Learn More</a>
+        <a href="generator.html" class="btn-glow" style="border-color: var(--cyan); color: var(--cyan);">Password Generator</a>
+      </div>
+    </div>
+    <div class="hero-3d">
+      <div class="live-alert-overlay">
+        <div style="color:var(--red); margin-bottom:5px; font-size:0.8rem;"><span class="pulse-dot-red"></span>LIVE ALERT</div>
+        <h3 style="color:#fff;">Zero-Day Exploitation</h3>
+        <p style="color:#aaa; font-size:0.8rem; margin:5px 0;">Target: Core Router Infrastructure</p>
+        <div style="display:flex; justify-content:space-between; margin-top:10px;">
+          <span class="badge badge-critical">Critical</span>
+          <span id="overlay-timer" style="color:var(--cyan); font-size:0.8rem;">00:00:14</span>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-chevron" onclick="window.scrollBy({top: window.innerHeight, behavior: 'smooth'})"></div>
+  </section>
+
+  <div class="dashboard-strip">
+    <div class="neu-raised stat-card">
+      <div class="stat-number" id="stat-threats" data-target="12450">0</div>
+      <div class="stat-label">Active Threats</div>
+    </div>
+    <div class="neu-raised stat-card">
+      <div class="stat-number" id="stat-blocked" data-target="842109">0</div>
+      <div class="stat-label">Attacks Blocked Today</div>
+    </div>
+    <div class="neu-raised stat-card">
+      <div class="stat-number" id="stat-countries" data-target="194">0</div>
+      <div class="stat-label">Countries Monitored</div>
+    </div>
+    <div class="neu-raised stat-card">
+      <div class="stat-number" id="stat-zerodays" data-target="3842">0</div>
+      <div class="stat-label">Zero-Days Catalogued</div>
+    </div>
+    <div class="neu-raised stat-card">
+      <div class="stat-number" id="stat-uptime" data-target="99.99">0</div>
+      <div class="stat-label">Global Uptime %</div>
+    </div>
+  </div>
+
+  <div class="cyber-ticker-wrap">
+    <div class="cyber-ticker" id="ticker-container">
+      <!-- Generated by JS -->
+    </div>
+  </div>
+
+  <section class="featured-grid">
+    <div class="neu-pressed feature-card">
+      <svg class="feature-icon" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+      <h3>Threat Encyclopedia</h3>
+      <p>Dive deep into our comprehensive database of malware, network vulnerabilities, and social engineering tactics.</p>
+      <a href="threats.html" class="feature-link">Explore &rarr;</a>
+    </div>
+    <div class="neu-pressed feature-card">
+      <svg class="feature-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+      <h3>Live Attack Map</h3>
+      <p>Watch global cyber threats unfold in real-time with our 3D particle sphere visualization engine.</p>
+      <a href="attack-map.html" class="feature-link">Explore &rarr;</a>
+    </div>
+    <div class="neu-pressed feature-card">
+      <svg class="feature-icon" viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.5 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>
+      <h3>Security Tools</h3>
+      <p>Access our suite of utility tools including firewall analyzers, exploit detectors, and zero-day scanners.</p>
+      <a href="tools.html" class="feature-link">Explore &rarr;</a>
+    </div>
+    <div class="neu-pressed feature-card">
+      <svg class="feature-icon" viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg>
+      <h3>Learning Hub</h3>
+      <p>Master cybersecurity from basics to advanced red-teaming with our structured interactive learning paths.</p>
+      <a href="learn.html" class="feature-link">Explore &rarr;</a>
+    </div>
+    <div class="neu-pressed feature-card">
+      <svg class="feature-icon" viewBox="0 0 24 24"><path d="M18 17H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2zM3 22l1.5-1.5L6 22l1.5-1.5L9 22l1.5-1.5L12 22l1.5-1.5L15 22l1.5-1.5L18 22l1.5-1.5L21 22V2l-1.5 1.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2 4.5 3.5 3 2v20z"/></svg>
+      <h3>Cyber News</h3>
+      <p>Stay updated with the latest breaking alerts, zero-day vulnerabilities, and major data breach reports.</p>
+      <a href="news.html" class="feature-link">Explore &rarr;</a>
+    </div>
+    <div class="neu-pressed feature-card">
+      <svg class="feature-icon" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 6c1.4 0 2.8 1.1 2.8 2.5V11c.6 0 1.2.6 1.2 1.2v3.5c0 .7-.6 1.3-1.2 1.3H9.2c-.6 0-1.2-.6-1.2-1.3v-3.5c0-.7.6-1.3 1.2-1.3V9.5C9.2 8.1 10.6 7 12 7zm0 1c-.8 0-1.5.7-1.5 1.5V11h3V9.5c0-.8-.7-1.5-1.5-1.5z"/></svg>
+      <h3>Encryption Lab</h3>
+      <p>Experiment with cryptographic algorithms, generate secure hashes, and understand AES-256 visually.</p>
+      <a href="encryption.html" class="feature-link">Explore &rarr;</a>
+    </div>
+  </section>
+
+  <section class="threats-preview">
+    <h2 class="text-center mb-4"><span style="color:var(--cyan)">Latest</span> <span class="pulse-dot-red"></span> Threats Detected</h2>
+    <div class="threats-grid">
+      <div class="neu-raised threat-card">
+        <div style="display:flex; justify-content:space-between;" class="mb-2">
+          <h4>PhantomStrike</h4>
+          <span class="badge badge-critical">Critical</span>
+        </div>
+        <p class="mb-2" style="font-size:0.9rem; color:#ccc;">Advanced Persistent Threat (APT) targeting cloud infrastructure through forged OAuth tokens.</p>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="badge badge-info">Cloud</span>
+          <span class="threat-time" data-mins="2" style="font-size:0.8rem; color:#888;">2 mins ago</span>
+        </div>
+      </div>
+      <div class="neu-raised threat-card">
+        <div style="display:flex; justify-content:space-between;" class="mb-2">
+          <h4>NeonRansom</h4>
+          <span class="badge badge-high">High</span>
+        </div>
+        <p class="mb-2" style="font-size:0.9rem; color:#ccc;">New ransomware strain utilizing double extortion tactics against healthcare providers.</p>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="badge badge-info">Malware</span>
+          <span class="threat-time" data-mins="14" style="font-size:0.8rem; color:#888;">14 mins ago</span>
+        </div>
+      </div>
+      <div class="neu-raised threat-card">
+        <div style="display:flex; justify-content:space-between;" class="mb-2">
+          <h4>SilentDrop</h4>
+          <span class="badge badge-medium">Medium</span>
+        </div>
+        <p class="mb-2" style="font-size:0.9rem; color:#ccc;">Supply chain attack via compromised NPM packages affecting continuous integration pipelines.</p>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="badge badge-info">Supply Chain</span>
+          <span class="threat-time" data-mins="60" style="font-size:0.8rem; color:#888;">60 mins ago</span>
+        </div>
+      </div>
+    </div>
+    <div class="text-center mt-4" style="margin-top: 30px;">
+      <a href="threats.html" class="btn-glow">View All Threats &rarr;</a>
+    </div>
+  </section>
+
+  <section class="why-section">
+    <h2 class="text-center"><span style="color:var(--cyan)">Why Choose</span> CipherShield?</h2>
+    <p class="text-center" style="color:#aaa; max-width:600px; margin: 10px auto 0 auto;">Equipping you with enterprise-grade intelligence and interactive learning environments.</p>
+    
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="why-icon">⚡</div>
+        <h3 style="margin-bottom:10px;">Real-Time Analysis</h3>
+        <p style="color:#888; font-size:0.9rem;">Monitor global threat vectors and zero-day vulnerabilities as they emerge across our global sensor network.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🛡️</div>
+        <h3 style="margin-bottom:10px;">Zero Trust Architecture</h3>
+        <p style="color:#888; font-size:0.9rem;">Built on the principles of Zero Trust. We teach and implement strict verification protocols for every interaction.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🧪</div>
+        <h3 style="margin-bottom:10px;">Interactive Labs</h3>
+        <p style="color:#888; font-size:0.9rem;">Learn by doing. Our encryption and scanning sandboxes provide hands-on experience without the risk.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">👁️</div>
+        <h3 style="margin-bottom:10px;">Dark Web Intel</h3>
+        <p style="color:#888; font-size:0.9rem;">Proactive monitoring of underground forums to anticipate emerging malware strains and credential dumps.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="cta-banner">
+    <h2 style="font-size: 2.5rem; color: #fff; margin-bottom: 20px;">Is Your Digital Perimeter Secure?</h2>
+    <p style="color: #ccc; font-size: 1.2rem; max-width: 700px; margin: 0 auto 30px auto;">Take our comprehensive 10-step Cyber Hygiene Assessment to discover vulnerabilities in your personal or organizational security posture.</p>
+    <a href="hygiene.html" class="btn-glow" style="padding: 15px 40px; font-size: 1.1rem;">Start Free Assessment</a>
+  </div>
+
+  <section class="vuln-section">
+    <h2 class="text-center mb-4"><span style="color:var(--cyan)">Recent</span> Vulnerability Disclosures</h2>
+    <div class="vuln-table-container">
+      <table class="vuln-table" id="vuln-table">
+        <thead>
+          <tr>
+            <th onclick="sortTable(0)">CVE ID <span class="sort-icon"></span></th>
+            <th onclick="sortTable(1)">Component <span class="sort-icon"></span></th>
+            <th onclick="sortTable(2)">Description <span class="sort-icon"></span></th>
+            <th onclick="sortTable(3)">Severity <span class="sort-icon"></span></th>
+            <th onclick="sortTable(4)">Published <span class="sort-icon"></span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="color:var(--cyan);">CVE-2026-1045</td>
+            <td>CloudAPI Core</td>
+            <td>Unauthenticated remote code execution via malformed JSON payload.</td>
+            <td data-sev="4"><span class="badge badge-critical">Critical</span></td>
+            <td data-date="0">Today</td>
+          </tr>
+          <tr>
+            <td style="color:var(--cyan);">CVE-2026-0982</td>
+            <td>SecureAuth Lib</td>
+            <td>Authentication bypass due to improper token validation.</td>
+            <td data-sev="3"><span class="badge badge-high">High</span></td>
+            <td data-date="1">Yesterday</td>
+          </tr>
+          <tr>
+            <td style="color:var(--cyan);">CVE-2026-0911</td>
+            <td>NetRouter Pro</td>
+            <td>Privilege escalation from standard user to admin via web interface.</td>
+            <td data-sev="3"><span class="badge badge-high">High</span></td>
+            <td data-date="3">3 Days Ago</td>
+          </tr>
+          <tr>
+            <td style="color:var(--cyan);">CVE-2026-0854</td>
+            <td>DataSync Client</td>
+            <td>Local file inclusion allowing access to configuration files.</td>
+            <td data-sev="2"><span class="badge badge-medium">Medium</span></td>
+            <td data-date="7">1 Week Ago</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="quick-tools">
+    <div class="tool-wrapper">
+      <a href="scanner.html" class="neu-raised tool-btn">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+      </a>
+      <div class="tool-label">Scanner</div>
+    </div>
+    <div class="tool-wrapper">
+      <a href="encryption.html" class="neu-raised tool-btn">
+        <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 6c1.4 0 2.8 1.1 2.8 2.5V11c.6 0 1.2.6 1.2 1.2v3.5c0 .7-.6 1.3-1.2 1.3H9.2c-.6 0-1.2-.6-1.2-1.3v-3.5c0-.7.6-1.3 1.2-1.3V9.5C9.2 8.1 10.6 7 12 7zm0 1c-.8 0-1.5.7-1.5 1.5V11h3V9.5c0-.8-.7-1.5-1.5-1.5z"/></svg>
+      </a>
+      <div class="tool-label">Encryption</div>
+    </div>
+    <div class="tool-wrapper">
+      <a href="hygiene.html" class="neu-raised tool-btn">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+      </a>
+      <div class="tool-label">Hygiene</div>
+    </div>
+    <div class="tool-wrapper">
+      <a href="glossary.html" class="neu-raised tool-btn">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+      </a>
+      <div class="tool-label">Glossary</div>
+    </div>
+    <div class="tool-wrapper">
+      <a href="news.html" class="neu-raised tool-btn">
+        <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-5 14H4v-4h11v4zm0-5H4V9h11v4zm5 5h-4V9h4v9z"/></svg>
+      </a>
+      <div class="tool-label">News</div>
+    </div>
+  </div>
+
+  <section class="testimonials-section">
+    <h2 class="text-center mb-5"><span style="color:var(--cyan)">Trusted</span> by Industry Leaders</h2>
+    <div class="test-grid">
+      <div class="test-card">
+        <p class="test-quote">"CipherShield’s real-time threat intelligence has completely transformed how we respond to zero-day vulnerabilities. It's an indispensable tool for our SOC."</p>
+        <div class="test-author">
+          <div class="test-avatar">SJ</div>
+          <div>
+            <h4 style="color:#fff;">Sarah Jenkins</h4>
+            <p style="color:#aaa; font-size:0.8rem;">CISO, GlobalTech Finance</p>
+          </div>
+        </div>
+      </div>
+      <div class="test-card">
+        <p class="test-quote">"The interactive learning labs bridge the gap between theory and practice. My entire red team uses the platform to test new exploits safely."</p>
+        <div class="test-author">
+          <div class="test-avatar">DR</div>
+          <div>
+            <h4 style="color:#fff;">David Ross</h4>
+            <p style="color:#aaa; font-size:0.8rem;">VP Security, NextGen Cloud</p>
+          </div>
+        </div>
+      </div>
+      <div class="test-card">
+        <p class="test-quote">"Unparalleled visibility. The 3D Attack Map provides our executives with clear, actionable insights during critical incident response scenarios."</p>
+        <div class="test-author">
+          <div class="test-avatar">MK</div>
+          <div>
+            <h4 style="color:#fff;">Maria Kostov</h4>
+            <p style="color:#aaa; font-size:0.8rem;">Director of Intel, Aegis Networks</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="partners-strip">
+    <div class="partners-track">
+      <!-- Two sets for seamless infinite loop -->
+      <div class="partner-logo">AEGIS CLOUD</div>
+      <div class="partner-logo">NEXUS SECURE</div>
+      <div class="partner-logo">QUANTUM DEFENSE</div>
+      <div class="partner-logo">OMNICORP INTEL</div>
+      <div class="partner-logo">VANGUARD SEC</div>
+      <div class="partner-logo">CYBERDYNE SYS</div>
+      
+      <div class="partner-logo">AEGIS CLOUD</div>
+      <div class="partner-logo">NEXUS SECURE</div>
+      <div class="partner-logo">QUANTUM DEFENSE</div>
+      <div class="partner-logo">OMNICORP INTEL</div>
+      <div class="partner-logo">VANGUARD SEC</div>
+      <div class="partner-logo">CYBERDYNE SYS</div>
+    </div>
+  </div>
+
+  <section class="newsletter-section">
+    <h2 style="color:var(--cyan); margin-bottom:10px;">Get Threat Alerts in Your Inbox</h2>
+    <p style="color:#aaa;">Join 50,000+ professionals receiving our weekly zero-day intelligence briefs.</p>
+    <form class="nl-form" id="nl-form">
+      <input type="email" class="nl-input" required placeholder="name@company.com">
+      <button type="submit" class="btn-glow">Subscribe</button>
+    </form>
+    <div id="nl-success" style="color:var(--green); margin-top:15px; display:none; font-family:'Fira Code';">Successfully subscribed to intelligence briefs.</div>
+  </section>
+
+  
+  </div>
+
+  <script src="nav.js?v=10"></script>
+  <script src="three.min.js"></script>
+  <script>
+    // Typing Effect
+    const phrases = ["Threat Intelligence", "Vulnerability Scanning", "Zero-Day Defense", "AI-Powered Protection"];
+    let phraseIndex = 0; let charIndex = 0; let isDeleting = false;
+    const typeText = document.querySelector('.typewriter-text');
+    
+    function typeEffect() {
+      const currentPhrase = phrases[phraseIndex];
+      if (isDeleting) { typeText.textContent = currentPhrase.substring(0, charIndex - 1); charIndex--; }
+      else { typeText.textContent = currentPhrase.substring(0, charIndex + 1); charIndex++; }
+      let typeSpeed = isDeleting ? 50 : 100;
+      if (!isDeleting && charIndex === currentPhrase.length) { typeSpeed = 2000; isDeleting = true; }
+      else if (isDeleting && charIndex === 0) { isDeleting = false; phraseIndex = (phraseIndex + 1) % phrases.length; typeSpeed = 500; }
+      setTimeout(typeEffect, typeSpeed);
+    }
+    setTimeout(typeEffect, 2500);
+
+    // Dynamic Cyber Ticker
+    const tickerItems = [
+      "[ALERT] High severity vulnerability identified in OpenSSL.",
+      "[INFO] 5,000+ new malware signatures added to Threat Encyclopedia.",
+      "[WARNING] Targeted phishing campaign detected against finance sector.",
+      "[ALERT] Critical patch released for Windows Server - Update immediately.",
+      "[INFO] Global attack volume increased by 14% over the last 24 hours.",
+      "[WARNING] New Ransomware strain 'Neon' exploiting SMB vectors.",
+      "[ALERT] Active zero-day exploit detected in major browser engine.",
+      "[INFO] CipherShield neural net successfully blocked 2M+ requests.",
+      "[WARNING] Supply chain compromise suspected in popular npm package.",
+      "[ALERT] Database dump of 10M records found on Dark Web forums."
+    ];
+    
+    function populateTicker() {
+      const container = document.getElementById('ticker-container');
+      let html = '';
+      const colorTag = (item) => {
+        return item.replace('[ALERT]', '<span style="color:#ff2244;">[ALERT]</span>')
+                   .replace('[WARNING]', '<span style="color:#ff8c00;">[WARNING]</span>')
+                   .replace('[INFO]', '<span style="color:#00f5ff;">[INFO]</span>');
+      };
+      tickerItems.forEach(item => { html += `<div class="ticker-item">${colorTag(item)}</div>`; });
+      // Duplicate for seamless scroll
+      tickerItems.forEach(item => { html += `<div class="ticker-item">${colorTag(item)}</div>`; });
+      container.innerHTML = html;
+    }
+    populateTicker();
+
+    // Auto-updating Stats with Easing Animation
+    const stats = [
+      { id: 'stat-threats', target: 12450 }, { id: 'stat-blocked', target: 842109 },
+      { id: 'stat-countries', target: 194 }, { id: 'stat-zerodays', target: 3842 },
+      { id: 'stat-uptime', target: 99.99, isFloat: true }
+    ];
+
+    function easeOutQuad(t) { return t * (2 - t); }
+    
+    function animateNumbers() {
+      const duration = 2000; const start = performance.now();
+      requestAnimationFrame(function animate(time) {
+        let timeFraction = (time - start) / duration;
+        if(timeFraction > 1) timeFraction = 1;
+        let progress = easeOutQuad(timeFraction);
+        
+        stats.forEach(stat => {
+          const el = document.getElementById(stat.id);
+          const current = progress * stat.target;
+          el.innerText = stat.isFloat ? current.toFixed(2) + '%' : Math.floor(current).toLocaleString();
+        });
+        if(timeFraction < 1) requestAnimationFrame(animate);
+      });
+    }
+    setTimeout(animateNumbers, 500);
+
+    function updateStats() {
+      stats.forEach(stat => {
+        if(stat.isFloat) return;
+        const el = document.getElementById(stat.id);
+        let val = parseInt(el.innerText.replace(/,/g, ''));
+        val += Math.floor(Math.random() * (stat.id==='stat-blocked'?15:3));
+        el.innerText = val.toLocaleString();
+        // Flash effect
+        el.classList.add('stat-flash');
+        setTimeout(() => el.classList.remove('stat-flash'), 300);
+      });
+    }
+    setInterval(updateStats, 5000);
+
+    // Auto-increment Timestamps
+    function updateTimestamps() {
+      document.querySelectorAll('.threat-time').forEach(el => {
+        let mins = parseInt(el.getAttribute('data-mins'));
+        mins++;
+        el.setAttribute('data-mins', mins);
+        el.innerText = `${mins} mins ago`;
+      });
+    }
+    setInterval(updateTimestamps, 60000);
+
+    // Live Overlay Timer
+    let overlayTicks = 14;
+    setInterval(() => {
+      overlayTicks++;
+      const secs = String(overlayTicks % 60).padStart(2, '0');
+      const mins = String(Math.floor(overlayTicks / 60)).padStart(2, '0');
+      document.getElementById('overlay-timer').innerText = `00:${mins}:${secs}`;
+    }, 1000);
+
+    // Vuln Table Sorting
+    let sortAsc = true;
+    function sortTable(n) {
+      const table = document.getElementById("vuln-table");
+      let rows, switching, i, x, y, shouldSwitch;
+      switching = true;
+      
+      // Update icons
+      document.querySelectorAll('.sort-icon').forEach(icon => icon.innerText = '');
+      table.getElementsByTagName("TH")[n].querySelector('.sort-icon').innerText = sortAsc ? ' ▲' : ' ▼';
+
+      while (switching) {
+        switching = false;
+        rows = table.rows;
+        for (i = 1; i < (rows.length - 1); i++) {
+          shouldSwitch = false;
+          x = rows[i].getElementsByTagName("TD")[n];
+          y = rows[i + 1].getElementsByTagName("TD")[n];
+          
+          let valX = x.hasAttribute('data-sev') ? parseInt(x.getAttribute('data-sev')) : 
+                     (x.hasAttribute('data-date') ? parseInt(x.getAttribute('data-date')) : x.innerHTML.toLowerCase());
+          let valY = y.hasAttribute('data-sev') ? parseInt(y.getAttribute('data-sev')) : 
+                     (y.hasAttribute('data-date') ? parseInt(y.getAttribute('data-date')) : y.innerHTML.toLowerCase());
+          
+          if (sortAsc) {
+            if (valX > valY) { shouldSwitch = true; break; }
+          } else {
+            if (valX < valY) { shouldSwitch = true; break; }
+          }
+        }
+        if (shouldSwitch) {
+          rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
+          switching = true;
+        }
+      }
+      sortAsc = !sortAsc;
+    }
+
+    // Three.js Hero Scene - Holo Globe Data Matrix
+    let heroScene, heroCamera, heroRenderer, heroAnimId;
+    let cyberGlobe, dataRings = [], floatingNodes;
+
+    function initHero3D() {
+      const canvas = document.getElementById('hero-canvas');
+      heroRenderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      heroRenderer.setSize(window.innerWidth, window.innerHeight);
+      
+      heroScene = new THREE.Scene();
+      heroCamera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+      heroCamera.position.z = 20;
+      heroCamera.position.x = window.innerWidth > 900 ? 5 : 0;
+      
+      // Main Globe
+      cyberGlobe = new THREE.Group();
+      
+      const globeGeo = new THREE.SphereGeometry(4, 32, 32);
+      const globeMat = new THREE.MeshBasicMaterial({ color: 0x00f5ff, wireframe: true, transparent: true, opacity: 0.15 });
+      const globeMesh = new THREE.Mesh(globeGeo, globeMat);
+      cyberGlobe.add(globeMesh);
+
+      // Inner Core
+      const coreGeo = new THREE.SphereGeometry(3.8, 16, 16);
+      const coreMat = new THREE.MeshBasicMaterial({ color: 0x0a101f, transparent: true, opacity: 0.8 });
+      const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+      cyberGlobe.add(coreMesh);
+
+      // Data Nodes on Globe
+      const nodesGeo = new THREE.BufferGeometry();
+      const nodesCount = 100;
+      const nodesPos = new Float32Array(nodesCount * 3);
+      for(let i=0; i<nodesCount; i++) {
+        const phi = Math.acos(-1 + (2 * i) / nodesCount);
+        const theta = Math.sqrt(nodesCount * Math.PI) * phi;
+        nodesPos[i*3] = 4.1 * Math.cos(theta) * Math.sin(phi);
+        nodesPos[i*3+1] = 4.1 * Math.sin(theta) * Math.sin(phi);
+        nodesPos[i*3+2] = 4.1 * Math.cos(phi);
+      }
+      nodesGeo.setAttribute('position', new THREE.BufferAttribute(nodesPos, 3));
+      const nodesMat = new THREE.PointsMaterial({ color: 0x7c5cbf, size: 0.15 });
+      const globeNodes = new THREE.Points(nodesGeo, nodesMat);
+      cyberGlobe.add(globeNodes);
+
+      heroScene.add(cyberGlobe);
+
+      // Orbital Rings
+      const ringColors = [0x00f5ff, 0x7c5cbf, 0x00f5ff];
+      for(let i=0; i<3; i++) {
+        const ringMat = new THREE.LineBasicMaterial({ color: ringColors[i], transparent: true, opacity: 0.5 });
+        const ringGeo = new THREE.TorusGeometry(5 + i*1.2, 0.02, 16, 100);
+        const ring = new THREE.Line(new THREE.EdgesGeometry(ringGeo), ringMat);
+        ring.rotation.x = Math.random() * Math.PI;
+        ring.rotation.y = Math.random() * Math.PI;
+        dataRings.push(ring);
+        heroScene.add(ring);
+      }
+
+      // Floating Background Nodes
+      floatingNodes = new THREE.Group();
+      const floatGeo = new THREE.BufferGeometry();
+      const floatCount = 200;
+      const floatPos = new Float32Array(floatCount * 3);
+      for(let i=0; i<floatCount*3; i++) {
+        floatPos[i] = (Math.random() - 0.5) * 30;
+      }
+      floatGeo.setAttribute('position', new THREE.BufferAttribute(floatPos, 3));
+      const floatMat = new THREE.PointsMaterial({ color: 0x00f5ff, size: 0.08, transparent: true, opacity: 0.3 });
+      const floatPoints = new THREE.Points(floatGeo, floatMat);
+      floatingNodes.add(floatPoints);
+      heroScene.add(floatingNodes);
+
+      animateHero();
+    }
+
+    function animateHero() {
+      cyberGlobe.rotation.y += 0.003;
+      cyberGlobe.rotation.x += 0.001;
+      
+      dataRings.forEach((ring, index) => {
+        ring.rotation.x += 0.002 * (index % 2 === 0 ? 1 : -1);
+        ring.rotation.y += 0.004;
+      });
+
+      floatingNodes.rotation.y -= 0.001;
+      
+      const time = Date.now() * 0.001;
+      heroScene.position.y = Math.sin(time) * 0.3;
+
+      heroRenderer.render(heroScene, heroCamera);
+      heroAnimId = requestAnimationFrame(animateHero);
+    }
+
+    // Three.js Hex BG
+    let hexScene, hexCamera, hexRenderer, hexAnimId;
+    let hexGroup, mouse = new THREE.Vector2(), raycaster = new THREE.Raycaster();
+
+    function initHexBackground() {
+      const canvas = document.getElementById('hex-canvas');
+      hexRenderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
+      hexRenderer.setSize(window.innerWidth, window.innerHeight);
+      
+      hexScene = new THREE.Scene();
+      hexCamera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+      hexCamera.position.set(0, -5, 20); hexCamera.rotation.x = 0.2;
+      
+      hexGroup = new THREE.Group();
+      const hexGeo = new THREE.CylinderGeometry(0.9, 0.9, 0.1, 6);
+      
+      for (let x = -20; x <= 20; x += 1.8) {
+        for (let z = -20; z <= 10; z += 1.56) {
+          const hex = new THREE.Mesh(hexGeo, new THREE.MeshBasicMaterial({ color: 0x161b27, wireframe: true, transparent: true, opacity: 0.15 }));
+          hex.position.set(x + (Math.abs(Math.round(z / 1.56)) % 2 !== 0 ? 0.9 : 0), 0, z);
+          hex.userData = { randomOffset: Math.random() * Math.PI * 2 };
+          hexGroup.add(hex);
+        }
+      }
+      hexScene.add(hexGroup);
+      
+      window.addEventListener('mousemove', (e) => {
+        mouse.x = (e.clientX / window.innerWidth) * 2 - 1; mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      });
+      animateHex();
+    }
+
+    function animateHex() {
+      const time = Date.now() * 0.001;
+      raycaster.setFromCamera(mouse, hexCamera);
+      
+      hexGroup.children.forEach(hex => {
+        hex.position.y = Math.sin(time + hex.userData.randomOffset) * 0.5;
+        hexGroup.position.z = (document.documentElement.scrollTop * 0.02);
+      });
+      
+      const intersects = raycaster.intersectObjects(hexGroup.children);
+      if (intersects.length > 0) {
+        intersects[0].object.material.color.setHex(0x00f5ff); intersects[0].object.material.opacity = 0.8;
+      }
+      
+      hexGroup.children.forEach(hex => {
+        if (!intersects.find(i => i.object === hex)) {
+          hex.material.color.setHex(0x161b27); hex.material.opacity = 0.15;
+        }
+      });
+      
+      hexRenderer.render(hexScene, hexCamera);
+      hexAnimId = requestAnimationFrame(animateHex);
+    }
+
+    window.addEventListener('resize', () => {
+      if (heroCamera) { heroCamera.aspect = window.innerWidth / window.innerHeight; heroCamera.updateProjectionMatrix(); heroRenderer.setSize(window.innerWidth, window.innerHeight); }
+      if (hexCamera) { hexCamera.aspect = window.innerWidth / window.innerHeight; hexCamera.updateProjectionMatrix(); hexRenderer.setSize(window.innerWidth, window.innerHeight); }
+    });
+    
+    window.addEventListener('unload', () => {
+      cancelAnimationFrame(heroAnimId); cancelAnimationFrame(hexAnimId);
+      if (heroScene) { heroRenderer.dispose(); }
+      if (hexScene) { hexRenderer.dispose(); }
+    });
+
+    initHero3D();
+    initHexBackground();
+  </script>
+</body>
+</html>

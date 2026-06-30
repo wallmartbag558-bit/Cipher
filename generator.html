@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CipherShield - Advanced Password Generator">
+  <meta name="theme-color" content="#0d1117">
+  <title>CipherShield | Password Generator</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Specific styles for Generator Page */
+    .hero-container { margin-top: 100px; padding: 0 5%; text-align: center; }
+    .gen-wrapper { max-width: 900px; margin: 40px auto; background: var(--card); border-radius: 16px; padding: 40px; box-shadow: var(--shadow-raised); position: relative; z-index: 10; text-align: left; }
+    
+    .out-box { background: var(--surface); box-shadow: var(--shadow-pressed); border-radius: 12px; padding: 30px; margin-bottom: 20px; border: 1px solid rgba(0,245,255,0.2); }
+    .out-text { font-family: 'Fira Code', monospace; font-size: 2.5rem; color: #fff; word-break: break-all; text-align: center; margin-bottom: 20px; min-height: 50px; }
+    
+    .phonetic-guide { font-family: 'Inter', sans-serif; font-size: 0.9rem; color: #888; text-align: center; margin-bottom: 20px; display: none; word-break: break-word; }
+    .phonetic-guide span { color: var(--cyan); font-weight: bold; }
+    
+    .qr-container { display: none; justify-content: center; margin-bottom: 20px; }
+    .qr-container img { border: 4px solid #fff; border-radius: 8px; }
+
+    .action-row { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
+
+    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; }
+    .metric-card { background: rgba(0,0,0,0.2); padding: 15px; border-radius: 8px; border-left: 3px solid var(--cyan); }
+    .metric-title { font-size: 0.8rem; color: #aaa; text-transform: uppercase; font-family: 'Fira Code', monospace; margin-bottom: 5px; }
+    .metric-val { font-size: 1.2rem; color: #fff; font-family: 'Fira Code', monospace; }
+    .strength-meter { height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; margin-top: 10px; }
+    .strength-bar { height: 100%; width: 0%; background: var(--red); transition: width 0.3s, background 0.3s; }
+
+    .hash-panel { grid-column: 1 / -1; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 8px; border-left: 3px solid var(--green); }
+    .hash-row { display: flex; justify-content: space-between; margin-top: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 5px; }
+    .hash-row:last-child { border-bottom: none; }
+    .hash-label { color: #888; font-family: 'Fira Code', monospace; font-size: 0.85rem; width: 80px; }
+    .hash-val { color: var(--green); font-family: 'Fira Code', monospace; font-size: 0.85rem; word-break: break-all; flex: 1; text-align: right; }
+
+    .tabs { display: flex; gap: 10px; margin-bottom: 30px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 10px; }
+    .tab { background: transparent; border: none; color: #888; font-family: 'Fira Code', monospace; font-size: 1rem; cursor: pointer; padding: 10px 20px; transition: 0.3s; border-radius: 8px; }
+    .tab:hover { color: #fff; }
+    .tab.active { color: var(--cyan); background: rgba(0,245,255,0.1); }
+
+    .controls { display: none; }
+    .controls.active { display: block; }
+    .control-group { margin-bottom: 25px; }
+    .control-group label { display: block; margin-bottom: 10px; font-family: 'Fira Code', monospace; color: #ccc; }
+    .val-display { color: var(--cyan); font-weight: bold; float: right; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; height: 6px; background: var(--surface); border-radius: 3px; outline: none; }
+
+    .toggles-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .toggle { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 1rem; color: #aaa; background: var(--surface); padding: 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); transition: 0.3s; }
+    .toggle:hover { border-color: rgba(0,245,255,0.2); color: #fff; }
+    .toggle input { accent-color: var(--cyan); width: 20px; height: 20px; cursor: pointer; }
+
+    .history-panel { margin-top: 40px; background: var(--surface); border-radius: 8px; padding: 20px; position: relative; }
+    .history-list { list-style: none; padding: 0; }
+    .history-list li { font-family: 'Fira Code', monospace; font-size: 0.9rem; color: #888; padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; }
+    .history-list li:last-child { border-bottom: none; }
+    .history-list li span.h-pass { cursor: pointer; transition: 0.2s; }
+    .history-list li span.h-pass:hover { color: var(--cyan); }
+    
+    .btn-export { position: absolute; top: 15px; right: 20px; font-size: 0.8rem; padding: 5px 15px; }
+  </style>
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <div id="preloader">
+    <svg width="100" height="120" viewBox="0 0 100 120" fill="none">
+        <defs>
+          <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#00f5ff" stop-opacity="0.8" /><stop offset="100%" stop-color="#0099cc" stop-opacity="0.3" />
+          </linearGradient>
+          <filter id="glow"><feGaussianBlur stdDeviation="3" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <path class="shield-path" d="M50 5 L90 25 L90 70 L50 115 L10 70 L10 25 Z" fill="url(#shieldGrad)" stroke="#00f5ff" stroke-width="2" filter="url(#glow)"/>
+        <path d="M40 50 V 40 C 40 34 60 34 60 40 V 50 H 65 V 80 H 35 V 50 Z" fill="#1a1f2e" stroke="#00f5ff" stroke-width="2"/>
+    </svg>
+    <div class="preloader-text">INITIALIZING...</div>
+  </div>
+
+  <nav>
+    <a href="index.html" class="brand-logo">
+      <svg viewBox="0 0 100 120" fill="none" style="width:32px; height:32px;">
+        <defs>
+          <linearGradient id="shieldGrad2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#00f5ff" stop-opacity="0.8" /><stop offset="100%" stop-color="#0099cc" stop-opacity="0.3" /></linearGradient>
+          <filter id="glow2"><feGaussianBlur stdDeviation="3" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <path d="M50 5 L90 25 L90 70 L50 115 L10 70 L10 25 Z" fill="url(#shieldGrad2)" stroke="#00f5ff" stroke-width="2" filter="url(#glow2)"/>
+        <path d="M40 50 V 40 C 40 34 60 34 60 40 V 50 H 65 V 80 H 35 V 50 Z" fill="#1a1f2e" stroke="#00f5ff" stroke-width="2"/>
+      </svg> CipherShield
+    </a>
+    <button class="hamburger">☰</button>
+    <ul class="nav-links">
+      <li class="nav-item"><a href="threats.html" class="nav-link">Threats</a></li>
+      <li class="nav-item">
+        <a href="tools.html" class="nav-link active">Tools</a>
+        <ul class="dropdown-menu">
+          <li><a href="tools.html" class="dropdown-item">Security Tools</a></li>
+          <li><a href="generator.html" class="dropdown-item">Password Generator</a></li>
+          <li><a href="scanner.html" class="dropdown-item">Vulnerability Scanner</a></li>
+          <li><a href="encryption.html" class="dropdown-item">Encryption Lab</a></li>
+        </ul>
+      </li>
+      <li class="nav-item"><a href="learn.html" class="nav-link">Learn</a></li>
+      <li class="nav-item"><a href="news.html" class="nav-link">News</a></li>
+      <li class="nav-item"><a href="about.html" class="nav-link">About</a></li>
+    </ul>
+    <a href="scanner.html" class="btn-glow">Get Protected</a>
+  </nav>
+
+  <div class="hero-container">
+    <h1 class="headline" style="font-size: 3rem;">Advanced Password Generator</h1>
+    <p style="color: #aaa; font-size: 1.1rem; max-width: 600px; margin: 0 auto;">Generate cryptographically secure passwords, memorable diceware passphrases, or strict PIN codes.</p>
+  </div>
+
+  <div class="gen-wrapper">
+    <div class="out-box">
+      <div class="out-text" id="out-text">Loading...</div>
+      <div class="phonetic-guide" id="phonetic-guide"></div>
+      <div class="qr-container" id="qr-container"><img id="qr-img" src="" alt="QR Code"></div>
+      <div class="action-row">
+        <button class="btn-glow" id="btn-copy" onclick="copyGen()">Copy to Clipboard</button>
+        <button class="btn-glow" style="border-color:var(--purple); color:var(--purple);" onclick="togglePhonetic()">Phonetic Guide</button>
+        <button class="btn-glow" style="border-color:#fff; color:#fff;" onclick="toggleQR()">Show QR Code</button>
+      </div>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-title">Cryptographic Entropy</div>
+        <div class="metric-val" id="metric-entropy">0 bits</div>
+        <div class="strength-meter"><div class="strength-bar" id="strength-bar"></div></div>
+      </div>
+      <div class="metric-card" style="border-left-color: var(--purple);">
+        <div class="metric-title">Est. Crack Time (Offline)</div>
+        <div class="metric-val" id="metric-crack" style="color:var(--purple)">Instantly</div>
+        <div style="font-size:0.75rem; color:#888; margin-top:10px;">Assumes 100 Billion guesses/sec (RTX 4090 array)</div>
+      </div>
+      <div class="hash-panel">
+        <div class="metric-title" style="margin-bottom:10px;">Instant Cryptographic Hashes</div>
+        <div class="hash-row"><div class="hash-label">SHA-1</div><div class="hash-val" id="hash-sha1">...</div></div>
+        <div class="hash-row"><div class="hash-label">SHA-256</div><div class="hash-val" id="hash-sha256">...</div></div>
+        <div class="hash-row"><div class="hash-label">SHA-512</div><div class="hash-val" id="hash-sha512">...</div></div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="tab-chars" onclick="switchMode('chars')">Random Characters</button>
+      <button class="tab" id="tab-words" onclick="switchMode('words')">Passphrase</button>
+      <button class="tab" id="tab-pin" onclick="switchMode('pin')">Numeric PIN</button>
+    </div>
+
+    <!-- Random Chars Controls -->
+    <div class="controls active" id="ctrl-chars">
+      <div class="control-group">
+        <label>Password Length: <span class="val-display" id="lbl-len">32</span></label>
+        <input type="range" id="val-len" min="8" max="128" value="32" oninput="generate()">
+      </div>
+      <div class="toggles-grid">
+        <label class="toggle"><input type="checkbox" id="chk-upper" checked onchange="generate()"> Uppercase (A-Z)</label>
+        <label class="toggle"><input type="checkbox" id="chk-lower" checked onchange="generate()"> Lowercase (a-z)</label>
+        <label class="toggle"><input type="checkbox" id="chk-nums" checked onchange="generate()"> Numbers (0-9)</label>
+        <label class="toggle"><input type="checkbox" id="chk-syms" checked onchange="generate()"> Symbols (!@#$)</label>
+        <label class="toggle"><input type="checkbox" id="chk-ambig" onchange="generate()"> Exclude Ambiguous (I,l,1,O,0)</label>
+        <label class="toggle"><input type="checkbox" id="chk-begin" onchange="generate()"> Must Begin with Letter</label>
+        <label class="toggle" style="grid-column: 1 / -1;"><input type="checkbox" id="chk-repeat" onchange="generate()"> No Repeating Characters (e.g., 'aa' or '11')</label>
+      </div>
+    </div>
+
+    <!-- Passphrase Controls -->
+    <div class="controls" id="ctrl-words">
+      <div class="control-group">
+        <label>Word Count: <span class="val-display" id="lbl-words">4</span></label>
+        <input type="range" id="val-words" min="3" max="10" value="4" oninput="generate()">
+      </div>
+      <div class="control-group" style="margin-top:20px;">
+        <label>Word Separator:</label>
+        <select id="val-sep" style="background:var(--surface); color:#fff; padding:10px; border:1px solid rgba(255,255,255,0.1); border-radius:8px; width:100%; font-family:'Inter';" onchange="generate()">
+          <option value="-">Hyphen (-)</option>
+          <option value=" ">Space ( )</option>
+          <option value=".">Period (.)</option>
+          <option value="_">Underscore (_)</option>
+          <option value="">None</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- PIN Controls -->
+    <div class="controls" id="ctrl-pin">
+      <div class="control-group">
+        <label>PIN Length: <span class="val-display" id="lbl-pin">6</span></label>
+        <input type="range" id="val-pin" min="4" max="12" value="6" step="1" oninput="generate()">
+      </div>
+    </div>
+
+    <button class="btn-glow" style="width:100%; margin-top:30px; font-size:1.2rem; padding:15px;" onclick="generate()">Generate New</button>
+
+    <div class="history-panel">
+      <h4 style="color:var(--cyan); font-family:'Fira Code'; margin-bottom:15px;">Session History</h4>
+      <button class="btn-glow btn-export" onclick="exportHistory()">Export .txt</button>
+      <ul class="history-list" id="hist-list"></ul>
+    </div>
+  </div>
+
+  <script src="nav.js"></script>
+  <script>
+    const wordlist = [
+      "apple", "brave", "crane", "dance", "eagle", "flame", "ghost", "heart", "image", "jelly",
+      "knife", "lemon", "magic", "night", "ocean", "plant", "queen", "river", "stone", "train",
+      "union", "voice", "water", "xenon", "yacht", "zebra", "cloud", "dream", "earth", "frost",
+      "glass", "house", "island", "jewel", "kite", "laser", "moon", "nerve", "orbit", "pulse",
+      "quark", "radar", "solar", "tiger", "ultra", "virus", "world", "xray", "yield", "zone",
+      "battery", "staple", "horse", "correct", "secure", "cipher", "shield", "protect", "defend",
+      "vault", "lock", "key", "pass", "code", "hash", "salt", "byte", "data", "wire", "node",
+      "black", "white", "red", "blue", "green", "yellow", "purple", "orange", "silver", "gold",
+      "mountain", "valley", "forest", "desert", "tundra", "canyon", "meadow", "prairie", "glacier"
+    ];
+
+    const natoAlphabet = {
+      'a': 'Alpha', 'b': 'Bravo', 'c': 'Charlie', 'd': 'Delta', 'e': 'Echo', 'f': 'Foxtrot',
+      'g': 'Golf', 'h': 'Hotel', 'i': 'India', 'j': 'Juliet', 'k': 'Kilo', 'l': 'Lima',
+      'm': 'Mike', 'n': 'November', 'o': 'Oscar', 'p': 'Papa', 'q': 'Quebec', 'r': 'Romeo',
+      's': 'Sierra', 't': 'Tango', 'u': 'Uniform', 'v': 'Victor', 'w': 'Whiskey', 'x': 'X-ray',
+      'y': 'Yankee', 'z': 'Zulu', '0': 'Zero', '1': 'One', '2': 'Two', '3': 'Three',
+      '4': 'Four', '5': 'Five', '6': 'Six', '7': 'Seven', '8': 'Eight', '9': 'Nine'
+    };
+
+    let currentMode = 'chars';
+    let showPhonetic = false;
+    let showQR = false;
+    let historyArr = [];
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('tab-chars').classList.toggle('active', mode === 'chars');
+      document.getElementById('tab-words').classList.toggle('active', mode === 'words');
+      document.getElementById('tab-pin').classList.toggle('active', mode === 'pin');
+      
+      document.getElementById('ctrl-chars').classList.toggle('active', mode === 'chars');
+      document.getElementById('ctrl-words').classList.toggle('active', mode === 'words');
+      document.getElementById('ctrl-pin').classList.toggle('active', mode === 'pin');
+      generate();
+    }
+
+    function togglePhonetic() {
+      showPhonetic = !showPhonetic;
+      document.getElementById('phonetic-guide').style.display = showPhonetic ? 'block' : 'none';
+      if(showPhonetic) generatePhonetic(document.getElementById('out-text').innerText);
+    }
+    
+    function toggleQR() {
+      showQR = !showQR;
+      document.getElementById('qr-container').style.display = showQR ? 'flex' : 'none';
+      if(showQR) updateQR(document.getElementById('out-text').innerText);
+    }
+
+    function updateQR(pass) {
+      if(!showQR) return;
+      document.getElementById('qr-img').src = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&color=00f5ff&bgcolor=1a1f2e&data=" + encodeURIComponent(pass);
+    }
+
+    function generatePhonetic(pass) {
+      if(!showPhonetic) return;
+      let html = '';
+      for(let i=0; i<pass.length; i++) {
+        const c = pass[i];
+        const lower = c.toLowerCase();
+        if(natoAlphabet[lower]) {
+          html += `<span>${c === lower ? c : c.toUpperCase()}</span>-${natoAlphabet[lower]} `;
+        } else {
+          html += `<span>${c}</span>-Symbol `;
+        }
+      }
+      document.getElementById('phonetic-guide').innerHTML = html;
+    }
+
+    function getCrackTime(entropyBits) {
+      const guessesPerSec = 100e9;
+      if(entropyBits < 40) return "Instantly";
+      const seconds = Math.pow(2, entropyBits - 1) / guessesPerSec;
+      
+      if(seconds < 60) return "Seconds";
+      if(seconds < 3600) return "Minutes";
+      if(seconds < 86400) return Math.floor(seconds/3600) + " Hours";
+      if(seconds < 31536000) return Math.floor(seconds/86400) + " Days";
+      if(seconds < 3153600000) return Math.floor(seconds/31536000) + " Years";
+      if(seconds < 3153600000000) return Math.floor(seconds/31536000) + " Years"; 
+      
+      const years = seconds / 31536000;
+      if(years > 1e12) return "> 1 Trillion Years";
+      if(years > 1e9) return Math.floor(years/1e9) + " Billion Years";
+      if(years > 1e6) return Math.floor(years/1e6) + " Million Years";
+      
+      return "Centuries";
+    }
+    
+    async function updateHashes(text) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(text);
+      
+      const sha1 = await crypto.subtle.digest("SHA-1", data);
+      const sha256 = await crypto.subtle.digest("SHA-256", data);
+      const sha512 = await crypto.subtle.digest("SHA-512", data);
+      
+      const toHex = (buf) => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      
+      document.getElementById('hash-sha1').innerText = toHex(sha1);
+      document.getElementById('hash-sha256').innerText = toHex(sha256);
+      document.getElementById('hash-sha512').innerText = toHex(sha512);
+    }
+
+    function generate() {
+      let password = "";
+      let entropy = 0;
+
+      if(currentMode === 'chars') {
+        const len = parseInt(document.getElementById('val-len').value);
+        document.getElementById('lbl-len').innerText = len;
+        
+        const useUp = document.getElementById('chk-upper').checked;
+        const useLow = document.getElementById('chk-lower').checked;
+        const useNum = document.getElementById('chk-nums').checked;
+        const useSym = document.getElementById('chk-syms').checked;
+        const excAmb = document.getElementById('chk-ambig').checked;
+        const beginLet = document.getElementById('chk-begin').checked;
+        const noRepeat = document.getElementById('chk-repeat').checked;
+        
+        let upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        let lower = "abcdefghijklmnopqrstuvwxyz";
+        let num = "0123456789";
+        let sym = "!@#$%^&*()_+~`|}{[]:;?><,./-=";
+        let lettersOnly = upper + lower;
+        
+        if(excAmb) {
+          upper = upper.replace(/[IO]/g, '');
+          lower = lower.replace(/[l]/g, '');
+          num = num.replace(/[10]/g, '');
+          lettersOnly = upper + lower;
+        }
+        
+        let pool = "";
+        if(useUp) pool += upper;
+        if(useLow) pool += lower;
+        if(useNum) pool += num;
+        if(useSym) pool += sym;
+        
+        if(pool.length === 0) {
+          document.getElementById('out-text').innerText = "Select at least one set!";
+          return;
+        }
+        if(beginLet && !useUp && !useLow) {
+          document.getElementById('out-text').innerText = "Requires Uppercase or Lowercase!";
+          return;
+        }
+        
+        const array = new Uint32Array(len * 5); // extra entropy for repeats
+        window.crypto.getRandomValues(array);
+        
+        let pArray = [];
+        let rIndex = 0;
+        
+        for(let i=0; i<len; i++) {
+          let char = '';
+          if(i === 0 && beginLet) {
+            char = lettersOnly[array[rIndex++] % lettersOnly.length];
+          } else {
+            char = pool[array[rIndex++] % pool.length];
+          }
+          
+          if(noRepeat && i > 0) {
+            while(char === pArray[i-1]) {
+              if(rIndex >= array.length) { window.crypto.getRandomValues(array); rIndex = 0; }
+              char = pool[array[rIndex++] % pool.length];
+            }
+          }
+          pArray.push(char);
+        }
+        
+        // We still need to ensure mandatories if possible
+        let mandatory = [];
+        if(useUp) mandatory.push(upper[Math.floor(Math.random()*upper.length)]);
+        if(useLow) mandatory.push(lower[Math.floor(Math.random()*lower.length)]);
+        if(useNum) mandatory.push(num[Math.floor(Math.random()*num.length)]);
+        if(useSym) mandatory.push(sym[Math.floor(Math.random()*sym.length)]);
+        
+        if(!noRepeat && !beginLet && len >= mandatory.length) {
+          for(let i=0; i<mandatory.length; i++) {
+            let replaceIdx = Math.floor(Math.random() * len);
+            pArray[replaceIdx] = mandatory[i];
+          }
+        }
+        
+        password = pArray.join('');
+        entropy = Math.floor(len * Math.log2(pool.length));
+        
+      } else if (currentMode === 'words') {
+        const wordCount = parseInt(document.getElementById('val-words').value);
+        document.getElementById('lbl-words').innerText = wordCount;
+        const sep = document.getElementById('val-sep').value;
+        
+        const array = new Uint32Array(wordCount);
+        window.crypto.getRandomValues(array);
+        
+        let words = [];
+        for(let i=0; i<wordCount; i++) {
+          words.push(wordlist[array[i] % wordlist.length]);
+        }
+        password = words.join(sep);
+        entropy = Math.floor(wordCount * Math.log2(wordlist.length));
+        
+      } else if (currentMode === 'pin') {
+        const pinLen = parseInt(document.getElementById('val-pin').value);
+        document.getElementById('lbl-pin').innerText = pinLen;
+        
+        const array = new Uint32Array(pinLen);
+        window.crypto.getRandomValues(array);
+        
+        let nums = "0123456789";
+        for(let i=0; i<pinLen; i++) {
+          password += nums[array[i] % 10];
+        }
+        entropy = Math.floor(pinLen * Math.log2(10));
+      }
+
+      document.getElementById('out-text').innerText = password;
+      generatePhonetic(password);
+      updateQR(password);
+      updateHashes(password);
+      
+      // Update Metrics
+      document.getElementById('metric-entropy').innerText = entropy + " bits";
+      document.getElementById('metric-crack').innerText = getCrackTime(entropy);
+      
+      const bar = document.getElementById('strength-bar');
+      let pct = (entropy / 128) * 100;
+      if(pct > 100) pct = 100;
+      
+      let color = "var(--red)";
+      if(entropy > 100) color = "var(--purple)";
+      else if(entropy > 70) color = "var(--cyan)";
+      else if(entropy > 40) color = "var(--green)";
+      
+      bar.style.width = pct + "%";
+      bar.style.background = color;
+
+      // Add History
+      if(!historyArr.find(x => x.pass === password)) {
+        historyArr.unshift({pass: password, ent: entropy});
+        if(historyArr.length > 10) historyArr.pop();
+        
+        const list = document.getElementById('hist-list');
+        list.innerHTML = "";
+        historyArr.slice(0,5).forEach(item => {
+          const li = document.createElement('li');
+          const ptxt = item.pass.substring(0, 30) + (item.pass.length>30?"...":"");
+          li.innerHTML = `<span class="h-pass" onclick="document.getElementById('out-text').innerText='${item.pass}'; generatePhonetic('${item.pass}'); updateQR('${item.pass}'); updateHashes('${item.pass}');">${ptxt}</span> <span style="font-size:0.7rem;">${item.ent} bits</span>`;
+          list.appendChild(li);
+        });
+      }
+    }
+
+    function copyGen() {
+      const text = document.getElementById('out-text').innerText;
+      if(navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text);
+      } else {
+          const textArea = document.createElement("textarea");
+          textArea.value = text;
+          textArea.style.position = "fixed";
+          document.body.appendChild(textArea);
+          textArea.focus();
+          textArea.select();
+          try { document.execCommand('copy'); } catch (err) { }
+          document.body.removeChild(textArea);
+      }
+      
+      const btn = document.getElementById('btn-copy');
+      btn.innerText = "Copied!";
+      btn.style.background = "var(--green)";
+      btn.style.color = "var(--base)";
+      setTimeout(() => {
+        btn.innerText = "Copy to Clipboard";
+        btn.style.background = "transparent";
+        btn.style.color = "var(--cyan)";
+      }, 2000);
+    }
+    
+    function exportHistory() {
+      if(historyArr.length === 0) return;
+      const text = historyArr.map(x => x.pass).join('\n');
+      const blob = new Blob([text], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ciphershield-passwords.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Init
+    generate();
+  </script>
+</body>
+</html>

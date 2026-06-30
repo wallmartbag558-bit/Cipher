@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CipherShield - Learning Hub">
+  <meta name="theme-color" content="#0d1117">
+  <title>CipherShield | Learning Hub</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Specific styles for Learning Hub */
+    #brain-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 350px;
+      z-index: 1;
+    }
+    .header-overlay {
+      position: relative;
+      z-index: 2;
+      height: 350px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      pointer-events: none;
+      background: linear-gradient(to bottom, transparent 60%, var(--base) 100%);
+    }
+
+    .learn-container {
+      max-width: 1200px;
+      margin: -30px auto 50px auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 10;
+      display: flex;
+      gap: 30px;
+      align-items: flex-start;
+    }
+
+    /* Sidebar Progress Tracker */
+    .progress-sidebar {
+      width: 300px;
+      background: var(--surface);
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-raised);
+      position: sticky;
+      top: 100px;
+    }
+    .rank-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 25px;
+      text-align: center;
+    }
+    .rank-icon { width: 80px; height: 80px; fill: var(--cyan); margin-bottom: 10px; }
+    .rank-title { font-family: 'Fira Code'; font-size: 1.2rem; color: var(--cyan); }
+    .xp-counter { font-size: 2rem; font-family: 'Fira Code'; color: #fff; margin: 10px 0; }
+    
+    .path-progress { margin-bottom: 20px; }
+    .p-label { display: flex; justify-content: space-between; font-size: 0.9rem; color: #ccc; margin-bottom: 5px; }
+    .p-bar-bg { width: 100%; height: 6px; background: var(--base); border-radius: 3px; overflow: hidden; }
+    .p-bar-fill { height: 100%; width: 0%; transition: 0.5s; }
+    .bg-green { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .bg-yellow { background: #ff9900; box-shadow: 0 0 8px #ff9900; }
+    .bg-red { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+    /* Main Content */
+    .paths-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .path-acc {
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: var(--shadow-raised);
+      overflow: hidden;
+    }
+    .path-header {
+      padding: 20px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      background: var(--surface);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .path-title { font-family: 'Fira Code'; font-size: 1.4rem; display: flex; align-items: center; gap: 15px; }
+    .path-title span { width: 15px; height: 15px; border-radius: 50%; display: inline-block; }
+    
+    .path-content {
+      display: none;
+      padding: 30px;
+    }
+    .path-content.open { display: block; animation: fadeDown 0.3s; }
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Lesson Cards */
+    .lesson-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .lesson-card {
+      background: var(--base);
+      padding: 20px;
+      border-radius: 8px;
+      border-left: 4px solid var(--cyan);
+      box-shadow: var(--shadow-pressed);
+      display: flex;
+      flex-direction: column;
+    }
+    .l-meta { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.85rem; color: #888; }
+    .l-tags { display: flex; gap: 8px; margin-bottom: 15px; }
+    .l-tag { background: rgba(255,255,255,0.1); padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; }
+    
+    .inline-lesson {
+      display: none;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px dashed rgba(255,255,255,0.1);
+    }
+    .inline-lesson.open { display: block; }
+    
+    .lesson-text {
+      color: #ccc;
+      line-height: 1.6;
+      font-size: 0.95rem;
+      margin-bottom: 30px;
+    }
+    .lesson-text h4 { color: #fff; margin: 20px 0 10px 0; font-family: 'Inter'; font-size: 1.2rem; }
+    
+    .quiz-container {
+      background: var(--surface);
+      padding: 20px;
+      border-radius: 8px;
+    }
+    .quiz-q { margin-bottom: 20px; }
+    .quiz-q p { margin-bottom: 10px; font-weight: 500; }
+    .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+    .quiz-opt { display: flex; align-items: center; gap: 10px; cursor: pointer; color: #aaa; }
+    .quiz-opt input { cursor: pointer; }
+    
+    .btn-complete { margin-top: 20px; width: 100%; text-align: center; display: none; }
+    .lesson-status { font-family: 'Fira Code'; font-size: 0.9rem; margin-top: 10px; color: var(--green); text-align: right; display: none; }
+
+    @media (max-width: 900px) {
+      .learn-container { flex-direction: column; }
+      .progress-sidebar { width: 100%; position: static; }
+    }
+    @media (max-width: 768px) {
+      .header-overlay { left: 5%; top: 100px; text-align: center; right: 5%; }
+      .headline { font-size: 2.5rem !important; }
+      .header-overlay p { font-size: 0.95rem !important; margin: 0 auto; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <canvas id="cursor-trail"></canvas>
+  <nav>
+    <a href="index.html" class="brand-logo">
+      <svg viewBox="0 0 100 120" fill="none">
+        <defs>
+          <linearGradient id="shieldGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#00f5ff" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="#0099cc" stop-opacity="0.3" />
+          </linearGradient>
+          <filter id="glow2">
+            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+            <feMerge>
+              <feMergeNode in="coloredBlur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <path d="M50 5 L90 25 L90 70 L50 115 L10 70 L10 25 Z" fill="url(#shieldGrad2)" stroke="#00f5ff" stroke-width="2" filter="url(#glow2)"/>
+        <path d="M40 50 V 40 C 40 34 60 34 60 40 V 50 H 65 V 80 H 35 V 50 Z" fill="#1a1f2e" stroke="#00f5ff" stroke-width="2"/>
+      </svg>
+      CipherShield
+    </a>
+    <button class="hamburger">☰</button>
+    <ul class="nav-links">
+      <li class="nav-item"><a href="threats.html" class="nav-link">Threats</a></li>
+      <li class="nav-item"><a href="tools.html" class="nav-link">Tools</a></li>
+      <li class="nav-item">
+        <a href="learn.html" class="nav-link active">Learn</a>
+        <ul class="dropdown-menu">
+          <li><a href="learn.html" class="dropdown-item">Learning Hub</a></li>
+          <li><a href="glossary.html" class="dropdown-item">Glossary</a></li>
+          <li><a href="hygiene.html" class="dropdown-item">Cyber Hygiene</a></li>
+        </ul>
+      </li>
+      <li class="nav-item"><a href="news.html" class="nav-link">News</a></li>
+      <li class="nav-item"><a href="about.html" class="nav-link">About</a></li>
+    </ul>
+    <a href="scanner.html" class="btn-glow">Get Protected</a>
+  </nav>
+
+  <canvas id="brain-canvas"></canvas>
+  <div class="header-overlay">
+    <h1 class="headline" style="font-size: 3.5rem;">Learning Hub</h1>
+    <p style="color: #ccc; max-width: 600px; font-size: 1.1rem;">From fundamental concepts to advanced exploit development. Elevate your cybersecurity expertise through our interactive curriculum.</p>
+  </div>
+
+  <div class="learn-container">
+    
+    <!-- Progress Sidebar -->
+    <div class="progress-sidebar">
+      <div class="rank-badge">
+        <svg class="rank-icon" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+        <div style="color:#aaa; font-size:0.9rem;">Current Rank</div>
+        <div class="rank-title" id="rank-title">Recruit</div>
+        <div class="xp-counter"><span id="total-xp">0</span> XP</div>
+      </div>
+      
+      <h3 style="margin-bottom: 20px; font-size: 1.1rem;">Path Progress</h3>
+      
+      <div class="path-progress">
+        <div class="p-label"><span>Beginner</span><span id="prog-beg-txt">0%</span></div>
+        <div class="p-bar-bg"><div class="p-bar-fill bg-green" id="prog-beg-fill"></div></div>
+      </div>
+      <div class="path-progress">
+        <div class="p-label"><span>Intermediate</span><span id="prog-int-txt">0%</span></div>
+        <div class="p-bar-bg"><div class="p-bar-fill bg-yellow" id="prog-int-fill"></div></div>
+      </div>
+      <div class="path-progress">
+        <div class="p-label"><span>Advanced</span><span id="prog-adv-txt">0%</span></div>
+        <div class="p-bar-bg"><div class="p-bar-fill bg-red" id="prog-adv-fill"></div></div>
+      </div>
+      
+      <button class="btn-glow" style="width:100%; margin-top:20px; font-size:0.8rem; border-color:#555; color:#ccc;" onclick="resetProgress()">Reset Progress</button>
+    </div>
+
+    <!-- Paths Content -->
+    <div class="paths-container" id="paths-container">
+      <!-- Generated via JS -->
+    </div>
+
+  </div>
+
+  <script src="nav.js"></script>
+  <script src="three.min.js"></script>
+  <script>
+    // --- Data ---
+    const curriculum = [
+      {
+        id: "path-beg",
+        title: "Beginner Path",
+        color: "var(--green)",
+        lessons: [
+          {
+            id: "l1", title: "What is Cybersecurity?", desc: "An introduction to the core concepts of information security and the CIA triad.", time: "5 min", diff: "Beginner", tags: ["Basics", "Theory"],
+            content: `
+              <div class="lesson-text">
+                <p>Cybersecurity is the practice of protecting systems, networks, and programs from digital attacks. These cyberattacks are usually aimed at accessing, changing, or destroying sensitive information; extorting money from users; or interrupting normal business processes.</p>
+                <h4>The CIA Triad</h4>
+                <p>The core of information security is often represented by the CIA Triad:</p>
+                <ul>
+                  <li><strong>Confidentiality:</strong> Ensuring data is only accessed by authorized individuals (e.g., Encryption, Passwords).</li>
+                  <li><strong>Integrity:</strong> Ensuring data is accurate and unchanged (e.g., Hashing, File permissions).</li>
+                  <li><strong>Availability:</strong> Ensuring data and systems are accessible when needed (e.g., Backups, DDoS mitigation).</li>
+                </ul>
+                <div style="background:var(--base); padding:15px; margin:20px 0; border-radius:8px; text-align:center; font-family:monospace; color:var(--cyan);">
+                  [ Confidentiality ]<br>
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/<span style="color:var(--purple)">\\</span><br>
+                  &nbsp;&nbsp;&nbsp;&nbsp;/<span style="color:var(--purple)">&nbsp;&nbsp;\\</span><br>
+                  [Integrity] --- [Availability]
+                </div>
+              </div>
+              <div class="quiz-container">
+                <h3 style="color:var(--cyan); margin-bottom:15px;">Knowledge Check</h3>
+                <div class="quiz-q" id="q-l1-1">
+                  <p>1. Which pillar of the CIA Triad is concerned with preventing unauthorized viewing of data?</p>
+                  <div class="quiz-options">
+                    <label class="quiz-opt"><input type="radio" name="l1-1" value="0"> Integrity</label>
+                    <label class="quiz-opt"><input type="radio" name="l1-1" value="1"> Confidentiality</label>
+                    <label class="quiz-opt"><input type="radio" name="l1-1" value="0"> Availability</label>
+                  </div>
+                </div>
+                <div class="quiz-q" id="q-l1-2">
+                  <p>2. Using a hash function to verify a file hasn't changed ensures:</p>
+                  <div class="quiz-options">
+                    <label class="quiz-opt"><input type="radio" name="l1-2" value="0"> Confidentiality</label>
+                    <label class="quiz-opt"><input type="radio" name="l1-2" value="1"> Integrity</label>
+                    <label class="quiz-opt"><input type="radio" name="l1-2" value="0"> Authorization</label>
+                  </div>
+                </div>
+                <div class="quiz-q" id="q-l1-3">
+                  <p>3. A DDoS attack primarily targets which pillar?</p>
+                  <div class="quiz-options">
+                    <label class="quiz-opt"><input type="radio" name="l1-3" value="1"> Availability</label>
+                    <label class="quiz-opt"><input type="radio" name="l1-3" value="0"> Confidentiality</label>
+                    <label class="quiz-opt"><input type="radio" name="l1-3" value="0"> Integrity</label>
+                  </div>
+                </div>
+                <button class="btn-glow" onclick="checkQuiz('l1')">Submit Answers</button>
+                <div id="res-l1" style="margin-top:10px; font-weight:bold;"></div>
+              </div>
+            `
+          },
+          { id: "l2", title: "How the Internet Works", desc: "Understand IPs, Domains, and routing packets.", time: "8 min", diff: "Beginner", tags: ["Networking", "Basics"], content: `<div class="lesson-text"><p>Full content for this lesson is unlocked in the premium version of CipherShield. (Simulated placeholder for briefness).</p></div><div class="quiz-container"><p>Quiz available upon unlock.</p><button class="btn-glow" onclick="markComplete('l2')">Mark Complete Anyway</button></div>` },
+          { id: "l3", title: "What is a Firewall?", desc: "Learn about network perimeter defense.", time: "6 min", diff: "Beginner", tags: ["Defense", "Network"], content: `<div class="lesson-text"><p>Full content placeholder.</p></div><div class="quiz-container"><button class="btn-glow" onclick="markComplete('l3')">Mark Complete</button></div>` },
+          { id: "l4", title: "Password Security Basics", desc: "Entropy, reuse, and password managers.", time: "5 min", diff: "Beginner", tags: ["Identity"], content: `<div class="lesson-text"><p>Full content placeholder.</p></div><div class="quiz-container"><button class="btn-glow" onclick="markComplete('l4')">Mark Complete</button></div>` },
+          { id: "l5", title: "What is Encryption?", desc: "Protecting data in transit and at rest.", time: "10 min", diff: "Beginner", tags: ["Cryptography"], content: `<div class="lesson-text"><p>Full content placeholder.</p></div><div class="quiz-container"><button class="btn-glow" onclick="markComplete('l5')">Mark Complete</button></div>` },
+          { id: "l6", title: "Safe Browsing Habits", desc: "Avoiding malicious sites and downloads.", time: "5 min", diff: "Beginner", tags: ["Hygiene"], content: `<div class="lesson-text"><p>Full content placeholder.</p></div><div class="quiz-container"><button class="btn-glow" onclick="markComplete('l6')">Mark Complete</button></div>` },
+          { id: "l7", title: "Recognizing Phishing", desc: "Spotting deceptive emails.", time: "7 min", diff: "Beginner", tags: ["Social Eng."], content: `<div class="lesson-text"><p>Full content placeholder.</p></div><div class="quiz-container"><button class="btn-glow" onclick="markComplete('l7')">Mark Complete</button></div>` },
+          { id: "l8", title: "Intro to 2FA", desc: "Multi-factor authentication concepts.", time: "5 min", diff: "Beginner", tags: ["Identity"], content: `<div class="lesson-text"><p>Full content placeholder.</p></div><div class="quiz-container"><button class="btn-glow" onclick="markComplete('l8')">Mark Complete</button></div>` }
+        ]
+      },
+      {
+        id: "path-int",
+        title: "Intermediate Path",
+        color: "#ff9900",
+        lessons: [
+          { id: "l9", title: "How HTTPS and TLS Work", desc: "Deep dive into secure web communications.", time: "12 min", diff: "Intermediate", tags: ["Web", "Crypto"], content: `<div class="lesson-text"><p>Full content placeholder.</p></div><div class="quiz-container"><button class="btn-glow" onclick="markComplete('l9')">Mark Complete</button></div>` },
+          { id: "l10", title: "Network Protocols", desc: "TCP/IP, DNS, HTTP mechanics.", time: "15 min", diff: "Intermediate", tags: ["Networking"], content: `<div class="lesson-text"><p>Full content placeholder.</p></div><div class="quiz-container"><button class="btn-glow" onclick="markComplete('l10')">Mark Complete</button></div>` },
+          { id: "l11", title: "OWASP Top 10", desc: "The ten most critical web app security risks.", time: "20 min", diff: "Intermediate", tags: ["Web", "AppSec"], content: `<div class="lesson-text"><p>Full content placeholder.</p></div><div class="quiz-container"><button class="btn-glow" onclick="markComplete('l11')">Mark Complete</button></div>` },
+          { id: "l12", title: "Intro to Penetration Testing", desc: "Methodologies of ethical hacking.", time: "15 min", diff: "Intermediate", tags: ["Offensive"], content: `<div class="lesson-text"><p>Full content placeholder.</p></div><div class="quiz-container"><button class="btn-glow" onclick="markComplete('l12')">Mark Complete</button></div>` },
+          { id: "l13", title: "Understanding Malware Types", desc: "Trojans, worms, ransomware details.", time: "10 min", diff: "Intermediate", tags: ["Malware"], content: `<div class="lesson-text"><p>Full content placeholder.</p></div><div class="quiz-container"><button class="btn-glow" onclick="markComplete('l13')">Mark Complete</button></div>` },
+          { id: "l14", title: "Incident Response Basics", desc: "Preparation, identification, containment.", time: "12 min", diff: "Intermediate", tags: ["Defensive", "SOC"], content: `<div class="lesson-text"><p>Full content placeholder.</p></div><div class="quiz-container"><button class="btn-glow" onclick="markComplete('l14')">Mark Complete</button></div>` },
+          { id: "l15", title: "Linux Security", desc: "Permissions, iptables, SSH hardening.", time: "18 min", diff: "Intermediate", tags: ["OS", "SysAdmin"], content: `<div class="lesson-text"><p>Full content placeholder.</p></div><div class="quiz-container"><button class="btn-glow" onclick="markComplete('l15')">Mark Complete</button></div>` },
+          { id: "l16", title: "Cloud Security Concepts", desc: "Shared responsibility model, IAM.", time: "15 min", diff: "Intermediate", tags: ["Cloud"], content: `<div class="lesson-text"><p>Full content placeholder.</p></div><div class="quiz-container"><button class="btn-glow" onclick="markComplete('l16')">Mark Complete</button></div>` }
+        ]
+      },
+      {
+        id: "path-adv",
+        title: "Advanced Path",
+        color: "var(--red)",
+        lessons: [
+          { id: "l17", title: "Buffer Overflow Attacks", desc: "Memory corruption mechanics.", time: "25 min", diff: "Advanced", tags: ["Exploit", "C/C++"], content: `<div class="lesson-text"><p>Full content placeholder.</p></div><div class="quiz-container"><button class="btn-glow" onclick="markComplete('l17')">Mark Complete</button></div>` },
+          { id: "l18", title: "Reverse Engineering", desc: "Disassembling and analyzing malware.", time: "30 min", diff: "Advanced", tags: ["Malware", "Analysis"], content: `<div class="lesson-text"><p>Full content placeholder.</p></div><div class="quiz-container"><button class="btn-glow" onclick="markComplete('l18')">Mark Complete</button></div>` },
+          { id: "l19", title: "Building a SOC", desc: "Security Operations Center architecture.", time: "25 min", diff: "Advanced", tags: ["Defensive", "Arch"], content: `<div class="lesson-text"><p>Full content placeholder.</p></div><div class="quiz-container"><button class="btn-glow" onclick="markComplete('l19')">Mark Complete</button></div>` },
+          { id: "l20", title: "Zero Trust Architecture", desc: "Never trust, always verify.", time: "20 min", diff: "Advanced", tags: ["Arch", "Cloud"], content: `<div class="lesson-text"><p>Full content placeholder.</p></div><div class="quiz-container"><button class="btn-glow" onclick="markComplete('l20')">Mark Complete</button></div>` },
+          { id: "l21", title: "Advanced Persistent Threats", desc: "Analyzing nation-state TTPs.", time: "25 min", diff: "Advanced", tags: ["Threat Intel"], content: `<div class="lesson-text"><p>Full content placeholder.</p></div><div class="quiz-container"><button class="btn-glow" onclick="markComplete('l21')">Mark Complete</button></div>` },
+          { id: "l22", title: "Exploit Development", desc: "Writing custom payloads and shellcode.", time: "35 min", diff: "Advanced", tags: ["Exploit", "ASM"], content: `<div class="lesson-text"><p>Full content placeholder.</p></div><div class="quiz-container"><button class="btn-glow" onclick="markComplete('l22')">Mark Complete</button></div>` },
+          { id: "l23", title: "Cryptographic Protocols", desc: "Mathematical foundations of crypto.", time: "30 min", diff: "Advanced", tags: ["Crypto", "Math"], content: `<div class="lesson-text"><p>Full content placeholder.</p></div><div class="quiz-container"><button class="btn-glow" onclick="markComplete('l23')">Mark Complete</button></div>` },
+          { id: "l24", title: "Red vs Blue Strategies", desc: "Adversarial simulation and active defense.", time: "20 min", diff: "Advanced", tags: ["Strategy"], content: `<div class="lesson-text"><p>Full content placeholder.</p></div><div class="quiz-container"><button class="btn-glow" onclick="markComplete('l24')">Mark Complete</button></div>` }
+        ]
+      }
+    ];
+
+    // --- State ---
+    let completed = JSON.parse(localStorage.getItem('cs_learn_prog')) || [];
+
+    // --- Render DOM ---
+    const container = document.getElementById('paths-container');
+    
+    function renderCurriculum() {
+      container.innerHTML = '';
+      curriculum.forEach(path => {
+        const pAcc = document.createElement('div');
+        pAcc.className = 'path-acc';
+        pAcc.innerHTML = `
+          <div class="path-header" onclick="togglePath(this)">
+            <div class="path-title">
+              <span style="background:${path.color}; box-shadow:0 0 10px ${path.color}"></span>
+              ${path.title}
+            </div>
+            <div style="font-family:'Fira Code'; color:#aaa;">&darr;</div>
+          </div>
+          <div class="path-content">
+            <div class="lesson-grid">
+              ${path.lessons.map(l => `
+                <div class="lesson-card" style="border-left-color:${path.color}">
+                  <div class="l-meta">
+                    <span>⏱ ${l.time}</span>
+                    <span style="color:${path.color}">${l.diff}</span>
+                  </div>
+                  <h3 style="margin-bottom:10px;">${l.title}</h3>
+                  <div class="l-tags">${l.tags.map(t => `<span class="l-tag">${t}</span>`).join('')}</div>
+                  <p style="color:#aaa; font-size:0.9rem; margin-bottom:15px;">${l.desc}</p>
+                  
+                  ${completed.includes(l.id) 
+                    ? `<div class="lesson-status" style="display:block;">✔ Completed</div>` 
+                    : `<button class="btn-glow" onclick="toggleLesson('${l.id}')" id="btn-${l.id}" style="width:150px; padding:5px 10px; font-size:0.8rem;">Start Lesson</button>`
+                  }
+                  
+                  <div class="inline-lesson" id="content-${l.id}">
+                    ${l.content}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        container.appendChild(pAcc);
+      });
+      updateProgressUI();
+    }
+
+    window.togglePath = function(header) {
+      const content = header.nextElementSibling;
+      if(content.classList.contains('open')) {
+        content.classList.remove('open');
+      } else {
+        document.querySelectorAll('.path-content').forEach(c => c.classList.remove('open'));
+        content.classList.add('open');
+      }
+    };
+
+    window.toggleLesson = function(lId) {
+      const content = document.getElementById(`content-${lId}`);
+      const btn = document.getElementById(`btn-${lId}`);
+      if(content.classList.contains('open')) {
+        content.classList.remove('open');
+        btn.innerText = 'Resume Lesson';
+      } else {
+        content.classList.add('open');
+        btn.innerText = 'Close Lesson';
+      }
+    };
+
+    // --- Quiz Logic ---
+    window.checkQuiz = function(lId) {
+      if(lId === 'l1') {
+        const a1 = document.querySelector('input[name="l1-1"]:checked');
+        const a2 = document.querySelector('input[name="l1-2"]:checked');
+        const a3 = document.querySelector('input[name="l1-3"]:checked');
+        
+        const resEl = document.getElementById('res-l1');
+        if(!a1 || !a2 || !a3) {
+          resEl.innerText = "Please answer all questions.";
+          resEl.style.color = "var(--red)";
+          return;
+        }
+        
+        const score = parseInt(a1.value) + parseInt(a2.value) + parseInt(a3.value);
+        if(score === 3) {
+          resEl.innerText = "100% Correct! Lesson Completed.";
+          resEl.style.color = "var(--green)";
+          setTimeout(() => markComplete(lId), 1500);
+        } else {
+          resEl.innerText = `You scored ${score}/3. Try again.`;
+          resEl.style.color = "#ff9900";
+        }
+      }
+    };
+
+    window.markComplete = function(lId) {
+      if(!completed.includes(lId)) {
+        completed.push(lId);
+        localStorage.setItem('cs_learn_prog', JSON.stringify(completed));
+        renderCurriculum(); // re-render to update UI state
+      }
+    };
+
+    window.resetProgress = function() {
+      if(confirm("Are you sure you want to reset all learning progress?")) {
+        completed = [];
+        localStorage.removeItem('cs_learn_prog');
+        renderCurriculum();
+      }
+    };
+
+    function updateProgressUI() {
+      let begC=0, intC=0, advC=0;
+      
+      completed.forEach(id => {
+        if(curriculum[0].lessons.find(l => l.id === id)) begC++;
+        else if(curriculum[1].lessons.find(l => l.id === id)) intC++;
+        else if(curriculum[2].lessons.find(l => l.id === id)) advC++;
+      });
+      
+      const pBeg = (begC / 8) * 100;
+      const pInt = (intC / 8) * 100;
+      const pAdv = (advC / 8) * 100;
+      
+      document.getElementById('prog-beg-txt').innerText = `${Math.round(pBeg)}%`;
+      document.getElementById('prog-int-txt').innerText = `${Math.round(pInt)}%`;
+      document.getElementById('prog-adv-txt').innerText = `${Math.round(pAdv)}%`;
+      
+      document.getElementById('prog-beg-fill').style.width = `${pBeg}%`;
+      document.getElementById('prog-int-fill').style.width = `${pInt}%`;
+      document.getElementById('prog-adv-fill').style.width = `${pAdv}%`;
+      
+      const xp = completed.length * 10;
+      document.getElementById('total-xp').innerText = xp;
+      
+      const title = document.getElementById('rank-title');
+      if(xp >= 240) title.innerText = "Elite";
+      else if(xp >= 160) title.innerText = "Specialist";
+      else if(xp >= 80) title.innerText = "Analyst";
+      else title.innerText = "Recruit";
+    }
+
+    renderCurriculum();
+
+    // --- Three.js Cyber Core Animation ---
+    let scene, camera, renderer, animId;
+    let coreGroup, ringsGroup, particles;
+
+    function initCyberCore() {
+      const canvas = document.getElementById('brain-canvas');
+      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setSize(window.innerWidth, 350);
+      
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(45, window.innerWidth / 350, 0.1, 100);
+      camera.position.z = 10;
+
+      coreGroup = new THREE.Group();
+      ringsGroup = new THREE.Group();
+      
+      // Central glowing wireframe core
+      const coreGeo = new THREE.IcosahedronGeometry(1.8, 2);
+      const coreMat = new THREE.MeshBasicMaterial({ 
+        color: 0x00f5ff, 
+        wireframe: true, 
+        transparent: true, 
+        opacity: 0.4 
+      });
+      const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+      coreGroup.add(coreMesh);
+      
+      // Inner solid core
+      const innerGeo = new THREE.IcosahedronGeometry(1.3, 1);
+      const innerMat = new THREE.MeshBasicMaterial({ 
+        color: 0x7c5cbf, 
+        wireframe: false, 
+        transparent: true, 
+        opacity: 0.9 
+      });
+      const innerMesh = new THREE.Mesh(innerGeo, innerMat);
+      coreGroup.add(innerMesh);
+
+      // Orbital Data Rings
+      for (let i = 0; i < 4; i++) {
+        const ringGeo = new THREE.TorusGeometry(3 + i * 0.6, 0.015, 16, 100);
+        const ringMat = new THREE.MeshBasicMaterial({ 
+          color: i % 2 === 0 ? 0x39ff14 : 0x00f5ff, 
+          transparent: true, 
+          opacity: 0.6 
+        });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = Math.random() * Math.PI;
+        ring.rotation.y = Math.random() * Math.PI;
+        ring.userData = {
+          speedX: (Math.random() - 0.5) * 0.015,
+          speedY: (Math.random() - 0.5) * 0.015,
+          speedZ: (Math.random() - 0.5) * 0.015
+        };
+        ringsGroup.add(ring);
+      }
+      
+      // Ambient floating particles
+      const particleGeo = new THREE.BufferGeometry();
+      const particleCount = 300;
+      const positions = new Float32Array(particleCount * 3);
+      for(let i = 0; i < particleCount * 3; i++) {
+        positions[i] = (Math.random() - 0.5) * 20;
+      }
+      particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const particleMat = new THREE.PointsMaterial({
+        color: 0xffffff,
+        size: 0.06,
+        transparent: true,
+        opacity: 0.5
+      });
+      particles = new THREE.Points(particleGeo, particleMat);
+      
+      scene.add(particles);
+      scene.add(coreGroup);
+      scene.add(ringsGroup);
+
+      animateCyberCore();
+    }
+
+    function animateCyberCore() {
+      // Slow rotation for the core
+      coreGroup.rotation.y += 0.003;
+      coreGroup.rotation.x += 0.002;
+      
+      // Independent fast rotation for the data rings
+      ringsGroup.children.forEach(ring => {
+        ring.rotation.x += ring.userData.speedX;
+        ring.rotation.y += ring.userData.speedY;
+        ring.rotation.z += ring.userData.speedZ;
+      });
+      
+      // Slowly drift particles
+      particles.rotation.y -= 0.001;
+
+      renderer.render(scene, camera);
+      animId = requestAnimationFrame(animateCyberCore);
+    }
+
+    window.addEventListener('resize', () => {
+      if(camera && renderer) {
+        camera.aspect = window.innerWidth / 350;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, 350);
+      }
+    });
+
+    window.addEventListener('unload', () => {
+      cancelAnimationFrame(animId);
+      if(scene) {
+        scene.traverse(object => {
+          if (object.geometry) object.geometry.dispose();
+          if (object.material) object.material.dispose();
+        });
+        renderer.dispose();
+      }
+    });
+
+    initCyberCore();
+
+  </script>
+</body>
+</html>

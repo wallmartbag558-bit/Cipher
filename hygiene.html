@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CipherShield - Cyber Hygiene Checker">
+  <meta name="theme-color" content="#0d1117">
+  <title>CipherShield | Cyber Hygiene</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Specific styles for Hygiene Checker */
+    .hygiene-layout {
+      max-width: 900px;
+      margin: 100px auto 50px auto;
+      padding: 0 20px;
+    }
+
+    .intro-panel {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    /* Assessment Container */
+    .assessment-container {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 40px;
+      box-shadow: var(--shadow-raised);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Progress Bar */
+    .prog-header { display: flex; justify-content: space-between; margin-bottom: 20px; font-family: 'Fira Code'; color: var(--cyan); }
+    .q-progress-bg {
+      width: 100%; height: 8px;
+      background: var(--base);
+      border-radius: 4px;
+      margin-bottom: 40px;
+      overflow: hidden;
+    }
+    .q-progress-fill {
+      height: 100%; width: 0%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+      transition: width 0.3s ease-out;
+    }
+
+    /* Questions */
+    .question-card {
+      display: none;
+      animation: fadeInRight 0.3s forwards;
+    }
+    .question-card.active { display: block; }
+    @keyframes fadeInRight { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+    .q-text { font-size: 1.5rem; color: #fff; margin-bottom: 30px; line-height: 1.4; text-align: center; }
+    
+    .ans-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    .ans-btn {
+      padding: 15px;
+      background: var(--base);
+      color: #ccc;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: all 0.2s;
+      box-shadow: var(--shadow-raised);
+    }
+    .ans-btn:hover { background: rgba(0, 245, 255, 0.1); border-color: var(--cyan); color: var(--cyan); }
+    
+    .nav-btns { display: flex; justify-content: space-between; margin-top: 40px; }
+    .btn-back { background: transparent; color: #888; border: none; cursor: pointer; font-family: 'Fira Code'; display: none; }
+    .btn-back:hover { color: #fff; }
+
+    /* Results Dashboard */
+    .results-dash { display: none; text-align: center; animation: fadeUp 0.5s forwards; }
+    
+    .score-circle {
+      position: relative;
+      width: 250px; height: 250px;
+      margin: 0 auto 30px auto;
+    }
+    .score-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .score-bg { fill: none; stroke: var(--base); stroke-width: 12; }
+    .score-fill {
+      fill: none; stroke: var(--green); stroke-width: 12;
+      stroke-dasharray: 628; /* 2 * pi * 100 */
+      stroke-dashoffset: 628;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1.5s ease-out, stroke 1.5s ease-out;
+    }
+    .score-text {
+      position: absolute;
+      top: 50%; left: 50%; transform: translate(-50%, -50%);
+      font-family: 'Fira Code'; font-size: 4rem; color: #fff;
+    }
+    .score-desc { font-size: 1.2rem; color: #aaa; margin-bottom: 40px; }
+
+    /* Recommendations */
+    .recs-container { text-align: left; background: var(--base); padding: 30px; border-radius: 8px; margin-bottom: 30px; }
+    .recs-container h3 { color: var(--cyan); margin-bottom: 20px; font-family: 'Fira Code'; }
+    .rec-item {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 15px;
+      padding-bottom: 15px;
+      border-bottom: 1px dashed rgba(255,255,255,0.05);
+    }
+    .rec-icon { color: var(--red); font-size: 1.5rem; }
+    .rec-text h4 { color: #fff; margin-bottom: 5px; font-size: 1.1rem; }
+    .rec-text p { color: #aaa; font-size: 0.9rem; line-height: 1.5; }
+
+  </style>
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <canvas id="cursor-trail"></canvas>
+
+  <nav>
+    <a href="index.html" class="brand-logo">
+      <svg viewBox="0 0 100 120" fill="none">
+        <defs>
+          <linearGradient id="shieldGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#00f5ff" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="#0099cc" stop-opacity="0.3" />
+          </linearGradient>
+          <filter id="glow2">
+            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+            <feMerge>
+              <feMergeNode in="coloredBlur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <path d="M50 5 L90 25 L90 70 L50 115 L10 70 L10 25 Z" fill="url(#shieldGrad2)" stroke="#00f5ff" stroke-width="2" filter="url(#glow2)"/>
+        <path d="M40 50 V 40 C 40 34 60 34 60 40 V 50 H 65 V 80 H 35 V 50 Z" fill="#1a1f2e" stroke="#00f5ff" stroke-width="2"/>
+      </svg>
+      CipherShield
+    </a>
+    <button class="hamburger">☰</button>
+    <ul class="nav-links">
+      <li class="nav-item"><a href="threats.html" class="nav-link">Threats</a></li>
+      <li class="nav-item"><a href="tools.html" class="nav-link">Tools</a></li>
+      <li class="nav-item">
+        <a href="learn.html" class="nav-link active">Learn</a>
+        <ul class="dropdown-menu">
+          <li><a href="learn.html" class="dropdown-item">Learning Hub</a></li>
+          <li><a href="glossary.html" class="dropdown-item">Glossary</a></li>
+          <li><a href="hygiene.html" class="dropdown-item">Cyber Hygiene</a></li>
+        </ul>
+      </li>
+      <li class="nav-item"><a href="news.html" class="nav-link">News</a></li>
+      <li class="nav-item"><a href="about.html" class="nav-link">About</a></li>
+    </ul>
+    <a href="scanner.html" class="btn-glow">Get Protected</a>
+  </nav>
+
+  <div class="hygiene-layout">
+    
+    <div class="intro-panel" id="intro-panel">
+      <h1 class="headline" style="font-size: 3rem;">Cyber Hygiene Checker</h1>
+      <p style="color: #ccc; font-size: 1.1rem; max-width: 600px; margin: 0 auto 30px auto;">A quick 10-step assessment to evaluate your personal digital security posture. Discover your vulnerabilities and get actionable recommendations.</p>
+      <button class="btn-glow" style="padding: 15px 40px; font-size: 1.2rem;" onclick="startAssessment()">Start Assessment</button>
+    </div>
+
+    <div class="assessment-container" id="assessment-container" style="display:none;">
+      
+      <div id="quiz-section">
+        <div class="prog-header">
+          <span>Security Audit</span>
+          <span id="q-counter">Step 1 / 10</span>
+        </div>
+        <div class="q-progress-bg">
+          <div class="q-progress-fill" id="q-prog-fill"></div>
+        </div>
+
+        <div id="questions-wrapper">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="nav-btns">
+          <button class="btn-back" id="btn-back" onclick="prevQ()">&larr; Previous</button>
+        </div>
+      </div>
+
+      <div class="results-dash" id="results-dash">
+        <h2 style="color:var(--cyan); margin-bottom:10px;">Hygiene Score</h2>
+        <p class="score-desc" id="score-desc">Analyzing your responses...</p>
+        
+        <div class="score-circle">
+          <svg class="score-svg" viewBox="0 0 220 220">
+            <circle class="score-bg" cx="110" cy="110" r="100" />
+            <circle class="score-fill" id="score-ring" cx="110" cy="110" r="100" />
+          </svg>
+          <div class="score-text" id="score-txt">0</div>
+        </div>
+
+        <div class="recs-container" id="recs-container">
+          <h3>Actionable Recommendations</h3>
+          <div id="recs-list"></div>
+        </div>
+
+        <div style="display:flex; gap:15px; justify-content:center;">
+          <button class="btn-glow" onclick="window.print()">Print Report</button>
+          <button class="btn-glow" style="background:transparent; color:var(--cyan);" onclick="location.reload()">Retake Audit</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="nav.js"></script>
+  <script>
+    const questions = [
+      {
+        q: "Do you use a dedicated password manager to store your credentials?",
+        opts: [ { text: "Yes, for everything", val: 10 }, { text: "Only for important accounts", val: 5 }, { text: "No, I remember them or write them down", val: 0 } ],
+        rec: "Start using a reputable password manager (like Bitwarden or 1Password) to generate and store strong, unique passwords for every site."
+      },
+      {
+        q: "Is Multi-Factor Authentication (MFA/2FA) enabled on your primary email and banking accounts?",
+        opts: [ { text: "Yes, using an authenticator app/hardware key", val: 10 }, { text: "Yes, but mostly via SMS", val: 6 }, { text: "No, just a password", val: 0 } ],
+        rec: "Enable MFA immediately on your email and financial accounts. Prefer Authenticator apps (TOTP) or Hardware Keys over SMS, as SMS can be intercepted (SIM swapping)."
+      },
+      {
+        q: "Do you reuse the same password across multiple websites?",
+        opts: [ { text: "Never", val: 10 }, { text: "Occasionally, for low-risk sites", val: 4 }, { text: "Yes, I use the same few passwords everywhere", val: 0 } ],
+        rec: "Stop password reuse. If one site suffers a data breach, attackers will use your password to try and access your other accounts (Credential Stuffing)."
+      },
+      {
+        q: "How frequently do you install software and OS updates?",
+        opts: [ { text: "Automatically / Immediately", val: 10 }, { text: "Whenever I get around to it", val: 4 }, { text: "I often ignore or delay updates", val: 0 } ],
+        rec: "Turn on automatic updates for your OS, browsers, and mobile apps. Updates frequently patch critical security vulnerabilities."
+      },
+      {
+        q: "Do you maintain offline or cloud backups of your critical data?",
+        opts: [ { text: "Yes, adhering to the 3-2-1 backup rule", val: 10 }, { text: "I have some files synced to cloud storage", val: 6 }, { text: "No backups", val: 0 } ],
+        rec: "Implement the 3-2-1 backup rule: 3 copies of data, 2 different media types, 1 stored offsite (or in a secure cloud). This is your ultimate defense against ransomware."
+      },
+      {
+        q: "How do you handle suspicious emails or links from unknown senders?",
+        opts: [ { text: "I verify the sender and never click unexpected links", val: 10 }, { text: "I'm cautious but have clicked by mistake", val: 5 }, { text: "I usually trust emails in my inbox", val: 0 } ],
+        rec: "Adopt a 'zero trust' mindset with email. Always verify the sender's actual email address, hover over links before clicking, and never open unexpected attachments."
+      },
+      {
+        q: "Do you use a VPN when connecting to public Wi-Fi networks (hotels, cafes)?",
+        opts: [ { text: "Always", val: 10 }, { text: "Sometimes", val: 5 }, { text: "Never / I rarely use public Wi-Fi", val: 0 } ],
+        rec: "Public Wi-Fi is inherently insecure. Use a trusted Virtual Private Network (VPN) to encrypt your traffic and prevent local interception."
+      },
+      {
+        q: "Is your computer's storage drive encrypted (e.g., BitLocker, FileVault)?",
+        opts: [ { text: "Yes, full disk encryption is on", val: 10 }, { text: "I'm not sure", val: 3 }, { text: "No", val: 0 } ],
+        rec: "Enable Full Disk Encryption (BitLocker on Windows, FileVault on Mac) so that if your device is physically stolen, your data remains inaccessible."
+      },
+      {
+        q: "Do you review the privacy and permission settings of apps on your phone?",
+        opts: [ { text: "Regularly", val: 10 }, { text: "Only when first installing", val: 6 }, { text: "Never", val: 0 } ],
+        rec: "Periodically audit app permissions. Revoke location, camera, and microphone access for apps that do not strictly require them for core functionality."
+      },
+      {
+        q: "Do you know what to do if your identity is stolen or an account is breached?",
+        opts: [ { text: "Yes, I have an incident response plan", val: 10 }, { text: "I have a rough idea", val: 5 }, { text: "No, I'd panic", val: 0 } ],
+        rec: "Prepare an incident response plan: know how to freeze your credit, have contact numbers for your bank, and know how to remotely wipe devices."
+      }
+    ];
+
+    let currentQ = 0;
+    let answers = new Array(10).fill(null);
+
+    const qWrap = document.getElementById('questions-wrapper');
+    const qCount = document.getElementById('q-counter');
+    const qFill = document.getElementById('q-prog-fill');
+    const btnBack = document.getElementById('btn-back');
+
+    function startAssessment() {
+      document.getElementById('intro-panel').style.display = 'none';
+      document.getElementById('assessment-container').style.display = 'block';
+      renderQuestions();
+      updateUI();
+    }
+
+    function renderQuestions() {
+      qWrap.innerHTML = '';
+      questions.forEach((q, idx) => {
+        const div = document.createElement('div');
+        div.className = `question-card ${idx === 0 ? 'active' : ''}`;
+        div.id = `qc-${idx}`;
+        
+        let optsHtml = '';
+        q.opts.forEach((opt, oIdx) => {
+          optsHtml += `<button class="ans-btn" onclick="selectAnswer(${idx}, ${opt.val})">${opt.text}</button>`;
+        });
+
+        div.innerHTML = `
+          <h3 class="q-text">${q.q}</h3>
+          <div class="ans-grid">
+            ${optsHtml}
+          </div>
+        `;
+        qWrap.appendChild(div);
+      });
+    }
+
+    window.selectAnswer = function(qIdx, val) {
+      answers[qIdx] = val;
+      if (qIdx < 9) {
+        currentQ++;
+        updateUI();
+      } else {
+        finishAssessment();
+      }
+    };
+
+    window.prevQ = function() {
+      if (currentQ > 0) {
+        currentQ--;
+        updateUI();
+      }
+    };
+
+    function updateUI() {
+      document.querySelectorAll('.question-card').forEach((card, idx) => {
+        card.classList.remove('active');
+        if(idx === currentQ) card.classList.add('active');
+      });
+      
+      qCount.innerText = `Step ${currentQ + 1} / 10`;
+      qFill.style.width = `${((currentQ) / 10) * 100}%`;
+      
+      btnBack.style.display = currentQ > 0 ? 'block' : 'none';
+    }
+
+    function finishAssessment() {
+      document.getElementById('quiz-section').style.display = 'none';
+      const dash = document.getElementById('results-dash');
+      dash.style.display = 'block';
+      
+      let totalScore = answers.reduce((a, b) => a + b, 0);
+      
+      const sRing = document.getElementById('score-ring');
+      const sTxt = document.getElementById('score-txt');
+      const sDesc = document.getElementById('score-desc');
+      
+      setTimeout(() => {
+        const offset = 628 - (totalScore / 100) * 628;
+        sRing.style.strokeDashoffset = offset;
+        
+        let color = "var(--green)";
+        if(totalScore < 50) { color = "var(--red)"; sDesc.innerText = "Critical Hygiene Issues Detected."; }
+        else if(totalScore < 80) { color = "#ff9900"; sDesc.innerText = "Fair Posture, Improvement Needed."; }
+        else { sDesc.innerText = "Excellent Cyber Hygiene!"; }
+        
+        sRing.style.stroke = color;
+        sTxt.style.color = color;
+        
+        let curr = 0;
+        const intv = setInterval(() => {
+          curr++;
+          sTxt.innerText = curr;
+          if(curr >= totalScore) {
+            sTxt.innerText = totalScore;
+            clearInterval(intv);
+          }
+        }, 1500 / (totalScore||1));
+      }, 100);
+
+      // Generate Recommendations
+      const recsList = document.getElementById('recs-list');
+      recsList.innerHTML = '';
+      
+      let issuesFound = false;
+      answers.forEach((val, idx) => {
+        // If they didn't get perfect score for this question, show the recommendation
+        if(val < 10) {
+          issuesFound = true;
+          recsList.innerHTML += `
+            <div class="rec-item">
+              <div class="rec-icon">⚠️</div>
+              <div class="rec-text">
+                <h4>Recommendation ${idx + 1}</h4>
+                <p>${questions[idx].rec}</p>
+              </div>
+            </div>
+          `;
+        }
+      });
+      
+      if(!issuesFound) {
+        recsList.innerHTML = `<p style="color:var(--green); text-align:center;">No major issues found. Keep up the excellent security practices!</p>`;
+      }
+    }
+
+  </script>
+</body>
+</html>

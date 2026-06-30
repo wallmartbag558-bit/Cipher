@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CipherShield - About Us">
+  <meta name="theme-color" content="#0d1117">
+  <title>CipherShield | About</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .about-layout {
+      max-width: 1000px;
+      margin: 100px auto 50px auto;
+      padding: 0 20px;
+    }
+
+    .mission-section {
+      text-align: center;
+      margin-bottom: 80px;
+    }
+    .mission-text {
+      font-size: 1.2rem;
+      color: #ccc;
+      line-height: 1.8;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+      margin-bottom: 80px;
+    }
+    .team-card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 30px;
+      text-align: center;
+      box-shadow: var(--shadow-raised);
+      transition: transform 0.3s;
+    }
+    .team-card:hover { transform: translateY(-10px); }
+    
+    .avatar {
+      width: 120px; height: 120px;
+      background: var(--base);
+      border-radius: 50%;
+      margin: 0 auto 20px auto;
+      display: flex; justify-content: center; align-items: center;
+      box-shadow: var(--shadow-pressed);
+      border: 2px solid var(--cyan);
+    }
+    .avatar svg { width: 60px; height: 60px; fill: var(--cyan); }
+    
+    .team-name { color: #fff; font-family: 'Fira Code'; font-size: 1.3rem; margin-bottom: 5px; }
+    .team-role { color: var(--cyan); font-size: 0.9rem; margin-bottom: 15px; }
+    .team-bio { color: #aaa; font-size: 0.9rem; line-height: 1.5; }
+
+    .contact-section {
+      background: var(--card);
+      padding: 50px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-raised);
+      margin-bottom: 80px;
+    }
+    .contact-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .form-group { display: flex; flex-direction: column; }
+    .form-group.full { grid-column: 1 / -1; }
+    .contact-form label { color: var(--cyan); font-family: 'Fira Code'; margin-bottom: 8px; font-size: 0.9rem;}
+    .contact-form input, .contact-form textarea {
+      padding: 15px;
+      background: var(--base);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 1rem;
+      transition: 0.3s;
+      box-shadow: var(--shadow-pressed);
+    }
+    .contact-form input:focus, .contact-form textarea:focus {
+      outline: none; border-color: var(--cyan); box-shadow: 0 0 10px rgba(0,245,255,0.2), var(--shadow-pressed);
+    }
+    .contact-form textarea { resize: vertical; min-height: 150px; }
+
+    .disclaimer {
+      background: rgba(255, 62, 62, 0.1);
+      border-left: 4px solid var(--red);
+      padding: 20px;
+      border-radius: 4px;
+      color: #ccc;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 768px) {
+      .contact-form { grid-template-columns: 1fr; }
+      .headline { font-size: 2.2rem !important; }
+      .mission-text { font-size: 1rem; }
+      .team-grid { grid-template-columns: 1fr; gap: 20px; }
+      .about-layout { margin-top: 80px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <canvas id="cursor-trail"></canvas>
+
+  <nav>
+    <a href="index.html" class="brand-logo">
+      <svg viewBox="0 0 100 120" fill="none">
+        <defs>
+          <linearGradient id="shieldGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#00f5ff" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="#0099cc" stop-opacity="0.3" />
+          </linearGradient>
+          <filter id="glow2">
+            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+            <feMerge>
+              <feMergeNode in="coloredBlur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <path d="M50 5 L90 25 L90 70 L50 115 L10 70 L10 25 Z" fill="url(#shieldGrad2)" stroke="#00f5ff" stroke-width="2" filter="url(#glow2)"/>
+        <path d="M40 50 V 40 C 40 34 60 34 60 40 V 50 H 65 V 80 H 35 V 50 Z" fill="#1a1f2e" stroke="#00f5ff" stroke-width="2"/>
+      </svg>
+      CipherShield
+    </a>
+    <button class="hamburger">☰</button>
+    <ul class="nav-links">
+      <li class="nav-item"><a href="threats.html" class="nav-link">Threats</a></li>
+      <li class="nav-item"><a href="tools.html" class="nav-link">Tools</a></li>
+      <li class="nav-item"><a href="learn.html" class="nav-link">Learn</a></li>
+      <li class="nav-item"><a href="news.html" class="nav-link">News</a></li>
+      <li class="nav-item"><a href="about.html" class="nav-link active">About</a></li>
+    </ul>
+    <a href="scanner.html" class="btn-glow">Get Protected</a>
+  </nav>
+
+  <div class="about-layout">
+    
+    <div class="mission-section">
+      <h1 class="headline" style="font-size: 3rem;">About CipherShield</h1>
+      <p class="mission-text">Our mission is to democratize cybersecurity knowledge. We believe that in an increasingly interconnected world, understanding the mechanics of cyber threats is the first and most crucial line of defense. CipherShield was built to provide interactive, accessible, and cutting-edge educational tools to everyone, from curious beginners to seasoned professionals.</p>
+    </div>
+
+    <h2 style="color:var(--cyan); text-align:center; margin-bottom:40px; font-family:'Fira Code';">The Core Team</h2>
+    <div class="team-grid">
+      <!-- Team Member 1 -->
+      <div class="team-card" style="border-bottom: 3px solid var(--cyan);">
+        <div class="avatar" style="box-shadow: 0 0 20px rgba(0, 245, 255, 0.4); border-color: var(--cyan);">
+          <svg viewBox="0 0 24 24" fill="var(--cyan)"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        </div>
+        <h3 class="team-name" style="color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.2);">Moksh Tank</h3>
+        <div class="team-role" style="color: var(--cyan); font-weight: bold; letter-spacing: 1px;">Chief Security Architect & Founder</div>
+        <p class="team-bio">Mastermind behind CipherShield. Moksh leads the development of next-generation defensive architectures and orchestrates global cyber strategy to keep digital perimeters secure.</p>
+      </div>
+
+      <!-- Team Member 2 -->
+      <div class="team-card" style="border-bottom: 3px solid var(--purple);">
+        <div class="avatar" style="box-shadow: 0 0 20px rgba(124, 92, 191, 0.4); border-color: var(--purple);">
+          <svg viewBox="0 0 24 24" fill="var(--purple)"><path d="M20 4H4c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V8h16v10zm-2-1h-6v-2h6v2zM7.5 17l-1.41-1.41L8.67 13l-2.59-2.59L7.5 9l4 4-4 4z"/></svg>
+        </div>
+        <h3 class="team-name" style="color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.2);">Antigravity</h3>
+        <div class="team-role" style="color: var(--purple); font-weight: bold; letter-spacing: 1px;">Advanced Agentic AI</div>
+        <p class="team-bio">An autonomous, highly advanced AI entity developed by DeepMind. Antigravity continuously adapts to novel threats, automates real-time defensive operations, and pairs with the Architect.</p>
+      </div>
+
+
+    </div>
+
+    <div class="contact-section">
+      <h2 style="color:var(--cyan); margin-bottom:10px; font-family:'Fira Code'; text-align:center;">Contact HQ</h2>
+      <p style="color:#aaa; text-align:center; margin-bottom:40px;">Have a question, feedback, or a vulnerability to report? Reach out via a secure channel.</p>
+      
+      <form class="contact-form" id="contact-form">
+        <div class="form-group">
+          <label>Alias / Name</label>
+          <input type="text" required placeholder="ZeroCool">
+        </div>
+        <div class="form-group">
+          <label>Secure Email</label>
+          <input type="email" required placeholder="user@proton.me">
+        </div>
+        <div class="form-group full">
+          <label>Subject</label>
+          <input type="text" required placeholder="Vulnerability Disclosure">
+        </div>
+        <div class="form-group full">
+          <label>Encrypted Message</label>
+          <textarea required placeholder="Begin PGP message..."></textarea>
+        </div>
+        <div class="form-group full" style="align-items: center; margin-top:20px;">
+          <button type="submit" class="btn-glow" style="width: 200px;">Transmit</button>
+          <div id="form-success" style="color:var(--green); margin-top:15px; display:none; font-family:'Fira Code';">Transmission Successful.</div>
+        </div>
+      </form>
+    </div>
+
+    <div class="disclaimer">
+      <h3 style="color:var(--red); margin-bottom:10px; font-family:'Fira Code';">⚠️ Educational Use Only</h3>
+      <p>The tools, techniques, and information provided on CipherShield are strictly for educational and defensive purposes. We do not condone, encourage, or support any illegal activities, unauthorized access to computer systems, or malicious hacking. By using this site, you agree to act ethically and within the bounds of applicable laws.</p>
+    </div>
+
+  </div>
+
+  <script src="nav.js"></script>
+  <script>
+    document.getElementById('contact-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('form-success');
+      msg.style.display = 'block';
+      setTimeout(() => { msg.style.display = 'none'; }, 4000);
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>

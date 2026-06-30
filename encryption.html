@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CipherShield - Encryption Lab">
+  <meta name="theme-color" content="#0d1117">
+  <title>CipherShield | Encryption Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    #crypto-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 350px;
+      z-index: 1;
+    }
+    .header-overlay {
+      position: relative;
+      z-index: 2;
+      height: 350px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      pointer-events: none;
+      background: linear-gradient(to bottom, transparent 60%, var(--base) 100%);
+    }
+
+    .lab-container {
+      max-width: 1200px;
+      margin: -20px auto 50px auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Tabs */
+    .tabs-nav {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+    }
+    .tabs-nav::-webkit-scrollbar { height: 4px; }
+    .tabs-nav::-webkit-scrollbar-thumb { background: var(--cyan); border-radius: 2px; }
+
+    .tab-btn {
+      padding: 12px 25px;
+      background: var(--surface);
+      color: #aaa;
+      border: none;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      font-family: 'Fira Code';
+      font-size: 0.9rem;
+      white-space: nowrap;
+      transition: all 0.3s;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn:hover { color: #fff; background: var(--card); }
+    .tab-btn.active {
+      color: var(--cyan);
+      background: var(--card);
+      border-bottom-color: var(--cyan);
+    }
+
+    .tab-content {
+      display: none;
+      background: var(--card);
+      padding: 40px;
+      border-radius: 0 12px 12px 12px;
+      box-shadow: var(--shadow-raised);
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+    /* Forms & Inputs */
+    .input-group { margin-bottom: 25px; }
+    .input-group label { display: block; margin-bottom: 8px; color: var(--cyan); font-family: 'Fira Code'; font-size: 0.9rem; }
+    textarea { height: 120px; resize: vertical; font-family: 'Courier New', monospace; font-size: 0.9rem;}
+    
+    .output-area {
+      background: var(--surface);
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: var(--shadow-pressed);
+      font-family: 'Courier New', monospace;
+      color: var(--green);
+      min-height: 120px;
+      word-break: break-all;
+      position: relative;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--base);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      border-radius: 4px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-size: 0.7rem;
+      font-family: 'Fira Code';
+    }
+
+    /* Diff highlighting (Avalanche) */
+    .diff { color: var(--red); font-weight: bold; }
+
+    /* Sliders */
+    .slider-container { display: flex; align-items: center; gap: 15px; margin-bottom: 15px;}
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      background: var(--cyan);
+      cursor: pointer;
+      margin-top: -6px;
+      box-shadow: 0 0 10px var(--cyan);
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 4px;
+      cursor: pointer;
+      background: var(--base);
+      border-radius: 2px;
+    }
+
+    /* Toggles */
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 20px;
+    }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: var(--base);
+      transition: .4s;
+      border-radius: 20px;
+      border: 1px solid #444;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 12px;
+      width: 12px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #888;
+      transition: .4s;
+      border-radius: 50%;
+    }
+    input:checked + .slider { background-color: rgba(0, 245, 255, 0.2); border-color: var(--cyan); }
+    input:checked + .slider:before { transform: translateX(20px); background-color: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+    
+    .setting-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding: 10px; background: var(--surface); border-radius: 8px;}
+
+    /* Password Generator specific */
+    .strength-meter { height: 6px; background: var(--base); border-radius: 3px; margin-top: 10px; overflow: hidden;}
+    .strength-fill { height: 100%; width: 0%; transition: 0.3s; }
+    .alt-passwords { display: flex; flex-direction: column; gap: 10px; margin-top: 20px;}
+    .alt-pass { padding: 10px; background: var(--surface); font-family: monospace; border-radius: 4px; display: flex; justify-content: space-between; align-items: center;}
+
+    /* AES visualizer */
+    .aes-grid { display: flex; gap: 10px; overflow-x: auto; padding: 20px 0; align-items: center;}
+    .aes-step {
+      background: var(--surface);
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+      min-width: 120px;
+      border: 1px solid transparent;
+      transition: 0.3s;
+    }
+    .aes-step.active { border-color: var(--cyan); box-shadow: 0 0 15px rgba(0,245,255,0.3); transform: scale(1.05); }
+    .aes-arrow { color: var(--purple); font-size: 1.5rem; }
+
+    /* Info Cards */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 30px;
+      margin-top: 50px;
+    }
+    .info-card {
+      background: var(--surface);
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-raised);
+    }
+    .info-svg { width: 100%; height: 120px; margin-bottom: 20px; }
+
+  </style>
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <canvas id="cursor-trail"></canvas>
+  <nav>
+    <a href="index.html" class="brand-logo">
+      <svg viewBox="0 0 100 120" fill="none">
+        <defs>
+          <linearGradient id="shieldGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#00f5ff" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="#0099cc" stop-opacity="0.3" />
+          </linearGradient>
+          <filter id="glow2">
+            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+            <feMerge>
+              <feMergeNode in="coloredBlur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <path d="M50 5 L90 25 L90 70 L50 115 L10 70 L10 25 Z" fill="url(#shieldGrad2)" stroke="#00f5ff" stroke-width="2" filter="url(#glow2)"/>
+        <path d="M40 50 V 40 C 40 34 60 34 60 40 V 50 H 65 V 80 H 35 V 50 Z" fill="#1a1f2e" stroke="#00f5ff" stroke-width="2"/>
+      </svg>
+      CipherShield
+    </a>
+    <button class="hamburger">☰</button>
+    <ul class="nav-links">
+      <li class="nav-item"><a href="threats.html" class="nav-link">Threats</a></li>
+      <li class="nav-item">
+        <a href="tools.html" class="nav-link active">Tools</a>
+        <ul class="dropdown-menu">
+          <li><a href="tools.html" class="dropdown-item">Security Tools</a></li>
+            <li><a href="generator.html" class="dropdown-item">Password Generator</a></li>
+          <li><a href="scanner.html" class="dropdown-item">Vulnerability Scanner</a></li>
+          <li><a href="encryption.html" class="dropdown-item">Encryption Lab</a></li>
+        </ul>
+      </li>
+      <li class="nav-item"><a href="learn.html" class="nav-link">Learn</a></li>
+      <li class="nav-item"><a href="news.html" class="nav-link">News</a></li>
+      <li class="nav-item"><a href="about.html" class="nav-link">About</a></li>
+    </ul>
+    <a href="scanner.html" class="btn-glow">Get Protected</a>
+  </nav>
+
+  <canvas id="crypto-canvas"></canvas>
+  <div class="header-overlay">
+    <h1 class="headline">Encryption Lab</h1>
+    <p style="color: #ccc; max-width: 600px;">Experiment with cryptographic primitives, hashing functions, and encoding mechanisms in a secure sandbox.</p>
+  </div>
+
+  <div class="lab-container">
+    <div class="tabs-nav">
+      <button class="tab-btn active" data-target="tab-text">Text Encryptor</button>
+      <button class="tab-btn" data-target="tab-hash">Hash Generator</button>
+      <button class="tab-btn" data-target="tab-pass">Password Generator</button>
+      <button class="tab-btn" data-target="tab-aes">Cipher Playground</button>
+      <button class="tab-btn" data-target="tab-encode">Encoding Converter</button>
+    </div>
+
+    <!-- TAB 1: TEXT ENCRYPTOR -->
+    <div class="tab-content active" id="tab-text">
+      <h2 style="color:var(--cyan); margin-bottom: 20px;">Classic & Encoding Ciphers</h2>
+      
+      <div class="input-group">
+        <label>Input Text:</label>
+        <textarea id="te-input" placeholder="Enter plaintext here..."></textarea>
+      </div>
+
+      <div class="input-group" style="display:flex; gap:15px; align-items:center;">
+        <select id="te-algo" style="width:200px;">
+          <option value="base64">Base64 Encode</option>
+          <option value="rot13">ROT13</option>
+          <option value="atbash">Atbash</option>
+          <option value="caesar">Caesar Cipher</option>
+          <option value="vigenere">Vigenère Cipher</option>
+        </select>
+        
+        <input type="text" id="te-key" placeholder="Key (e.g. 3 or SECRET)" style="width:200px; display:none;">
+        
+        <button class="btn-glow" id="te-enc">Encrypt</button>
+        <button class="btn-glow" id="te-dec" style="border-color:var(--purple); color:var(--purple);">Decrypt</button>
+      </div>
+
+      <div class="input-group">
+        <label>Output:</label>
+        <div class="output-area" id="te-output">
+          <button class="copy-btn" onclick="copyText('te-output')">Copy</button>
+          <span id="te-res"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: HASH GENERATOR -->
+    <div class="tab-content" id="tab-hash">
+      <h2 style="color:var(--cyan); margin-bottom: 10px;">Cryptographic Hashing</h2>
+      <p style="color:#aaa; font-size:0.9rem; margin-bottom: 25px;">Observe the Avalanche Effect: changing a single character completely alters the hash.</p>
+
+      <div class="input-group">
+        <label>Input String:</label>
+        <input type="text" id="hash-input" placeholder="Type something..." autocomplete="off">
+      </div>
+
+      <div class="input-group">
+        <select id="hash-algo" style="width:200px; margin-bottom:15px;">
+          <option value="SHA-256">SHA-256</option>
+          <option value="SHA-1">SHA-1</option>
+          <option value="SHA-512">SHA-512</option>
+          <option value="MD5">MD5 (Simulated)</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label>Current Hash (<span id="hash-len">64</span> chars):</label>
+        <div class="output-area" style="min-height: 60px; font-size: 1.1rem; line-height: 1.5; color:var(--cyan);" id="hash-output">
+          <button class="copy-btn" onclick="copyText('hash-output', true)">Copy</button>
+          <span id="hash-res" style="word-break: break-all;"></span>
+        </div>
+      </div>
+      
+      <div class="input-group">
+        <label>Previous Hash (for Avalanche comparison):</label>
+        <div class="output-area" style="min-height: 60px; font-size: 1.1rem; line-height: 1.5; color:#666; background:#0a0d12;" id="hash-prev"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: PASSWORD GENERATOR -->
+    <div class="tab-content" id="tab-pass">
+      <h2 style="color:var(--cyan); margin-bottom: 20px;">Entropy-based Password Generator</h2>
+      
+      <div class="output-area" style="font-size: 2rem; text-align:center; padding: 30px; margin-bottom: 20px; display:flex; flex-direction:column; align-items:center;">
+        <span id="pg-res" style="color: #fff; letter-spacing: 2px;"></span>
+        <button class="copy-btn" onclick="copyText('pg-res', true)" style="top: auto; bottom: 10px; right: 10px;">Copy</button>
+        <div style="width: 100%; margin-top: 20px;">
+          <div style="font-size: 0.8rem; font-family:'Inter'; color:#aaa; display:flex; justify-content:space-between;">
+            <span>Entropy: <span id="pg-bits">0</span> bits</span>
+            <span id="pg-strength-text">Weak</span>
+          </div>
+          <div class="strength-meter"><div class="strength-fill" id="pg-strength"></div></div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:30px;">
+        <div>
+          <div class="setting-row">
+            <span>Length (<span id="pg-len-val">16</span>)</span>
+            <input type="range" id="pg-len" min="8" max="64" value="16" style="width:150px;">
+          </div>
+          <div class="setting-row">
+            <span>Uppercase (A-Z)</span>
+            <label class="toggle-switch"><input type="checkbox" id="pg-up" checked><span class="slider"></span></label>
+          </div>
+          <div class="setting-row">
+            <span>Lowercase (a-z)</span>
+            <label class="toggle-switch"><input type="checkbox" id="pg-low" checked><span class="slider"></span></label>
+          </div>
+        </div>
+        <div>
+          <div class="setting-row">
+            <span>Numbers (0-9)</span>
+            <label class="toggle-switch"><input type="checkbox" id="pg-num" checked><span class="slider"></span></label>
+          </div>
+          <div class="setting-row">
+            <span>Symbols (!@#$%)</span>
+            <label class="toggle-switch"><input type="checkbox" id="pg-sym" checked><span class="slider"></span></label>
+          </div>
+          <button class="btn-glow" id="pg-gen" style="width:100%; margin-top:10px;">Generate Password</button>
+        </div>
+      </div>
+      
+      <div style="margin-top: 30px;">
+        <h4 style="color:var(--cyan)">Alternatives</h4>
+        <div class="alt-passwords" id="pg-alts"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: CIPHER PLAYGROUND (AES) -->
+    <div class="tab-content" id="tab-aes">
+      <h2 style="color:var(--cyan); margin-bottom: 20px;">AES-256 Step-by-Step Visualization</h2>
+      <p style="color:#aaa; margin-bottom: 20px;">Advanced Encryption Standard is a symmetric block cipher. Step through one round of encryption.</p>
+      
+      <div class="aes-grid" id="aes-container">
+        <div class="aes-step" id="aes-1">Plaintext<br><span style="font-size:0.8rem;color:#888;">128-bit block</span></div>
+        <div class="aes-arrow">&rarr;</div>
+        <div class="aes-step" id="aes-2">AddRoundKey<br><span style="font-size:0.8rem;color:#888;">XOR with key</span></div>
+        <div class="aes-arrow">&rarr;</div>
+        <div class="aes-step" id="aes-3">SubBytes<br><span style="font-size:0.8rem;color:#888;">S-Box substitution</span></div>
+        <div class="aes-arrow">&rarr;</div>
+        <div class="aes-step" id="aes-4">ShiftRows<br><span style="font-size:0.8rem;color:#888;">Cyclic shift</span></div>
+        <div class="aes-arrow">&rarr;</div>
+        <div class="aes-step" id="aes-5">MixColumns<br><span style="font-size:0.8rem;color:#888;">Matrix mult</span></div>
+        <div class="aes-arrow">&rarr;</div>
+        <div class="aes-step" id="aes-6">Ciphertext<br><span style="font-size:0.8rem;color:#888;">(After 14 rounds)</span></div>
+      </div>
+      
+      <div style="text-align:center; margin-top:30px;">
+        <button class="btn-glow" id="aes-next">Next Step</button>
+        <button class="btn-glow" id="aes-reset" style="border-color:#555; color:#ccc;">Reset</button>
+      </div>
+      
+      <div id="aes-desc" style="margin-top:30px; padding:20px; background:var(--base); border-radius:8px; border-left:4px solid var(--cyan); color:#ccc;">
+        Click "Next Step" to begin the AES round visualization.
+      </div>
+    </div>
+
+    <!-- TAB 5: ENCODING CONVERTER -->
+    <div class="tab-content" id="tab-encode">
+      <h2 style="color:var(--cyan); margin-bottom: 20px;">Simultaneous Encoding Converter</h2>
+      
+      <div class="input-group">
+        <label>Input (Auto-detects format):</label>
+        <input type="text" id="enc-input" placeholder="Type here..." autocomplete="off">
+      </div>
+      
+      <table style="width:100%; border-collapse:collapse; background:var(--surface); border-radius:8px; overflow:hidden;">
+        <tr style="background:rgba(0,245,255,0.1); border-bottom:1px solid rgba(0,245,255,0.2);">
+          <th style="padding:15px; text-align:left; width:150px; color:var(--cyan); font-family:'Fira Code';">Format</th>
+          <th style="padding:15px; text-align:left; color:var(--cyan); font-family:'Fira Code';">Value</th>
+        </tr>
+        <tr>
+          <td style="padding:15px; border-bottom:1px solid #333;">ASCII / UTF-8</td>
+          <td style="padding:15px; border-bottom:1px solid #333; font-family:monospace; word-break:break-all;" id="enc-ascii"></td>
+        </tr>
+        <tr>
+          <td style="padding:15px; border-bottom:1px solid #333;">Hexadecimal</td>
+          <td style="padding:15px; border-bottom:1px solid #333; font-family:monospace; word-break:break-all;" id="enc-hex"></td>
+        </tr>
+        <tr>
+          <td style="padding:15px; border-bottom:1px solid #333;">Binary</td>
+          <td style="padding:15px; border-bottom:1px solid #333; font-family:monospace; word-break:break-all; color:#888;" id="enc-bin"></td>
+        </tr>
+        <tr>
+          <td style="padding:15px; border-bottom:1px solid #333;">Base64</td>
+          <td style="padding:15px; border-bottom:1px solid #333; font-family:monospace; word-break:break-all;" id="enc-b64"></td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Info Section -->
+    <div class="info-grid">
+      <div class="info-card">
+        <h3 style="color:var(--cyan); margin-bottom:10px;">AES-256</h3>
+        <p style="font-size:0.9rem; color:#ccc;">Advanced Encryption Standard using a 256-bit key. It is a symmetric block cipher standard adopted by the U.S. government and widely used globally.</p>
+      </div>
+      <div class="info-card">
+        <h3 style="color:var(--purple); margin-bottom:10px;">RSA-4096</h3>
+        <p style="font-size:0.9rem; color:#ccc;">Rivest-Shamir-Adleman algorithm using a 4096-bit key. It's an asymmetric (public-key) cipher used for secure data transmission and digital signatures.</p>
+      </div>
+      <div class="info-card">
+        <h3 style="color:var(--green); margin-bottom:10px;">TLS 1.3</h3>
+        <p style="font-size:0.9rem; color:#ccc;">Transport Layer Security ensures privacy between communicating applications and users. Version 1.3 drops legacy support to increase speed and security.</p>
+      </div>
+      <div class="info-card">
+        <h3 style="color:var(--red); margin-bottom:10px;">Zero-Knowledge Proof</h3>
+        <p style="font-size:0.9rem; color:#ccc;">A cryptographic method where one party can prove to another that a given statement is true without conveying any information apart from the fact that the statement is true.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="nav.js"></script>
+  <script src="three.min.js"></script>
+  <script>
+    // --- Tabs Logic ---
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        tabContents.forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.target).classList.add('active');
+      });
+    });
+
+    // --- Copy Helper ---
+    window.copyText = function(elementId, isInner = false) {
+      const el = document.getElementById(elementId);
+      const text = isInner ? el.innerText : el.textContent;
+      navigator.clipboard.writeText(text);
+    }
+
+    // --- Tab 1: Text Encryptor ---
+    const teAlgo = document.getElementById('te-algo');
+    const teKey = document.getElementById('te-key');
+    const teInput = document.getElementById('te-input');
+    const teRes = document.getElementById('te-res');
+
+    teAlgo.addEventListener('change', () => {
+      if(teAlgo.value === 'caesar' || teAlgo.value === 'vigenere') {
+        teKey.style.display = 'block';
+      } else {
+        teKey.style.display = 'none';
+      }
+    });
+
+    document.getElementById('te-enc').addEventListener('click', () => processText(true));
+    document.getElementById('te-dec').addEventListener('click', () => processText(false));
+
+    function processText(encrypt) {
+      const algo = teAlgo.value;
+      let text = teInput.value;
+      const keyStr = teKey.value;
+      let res = '';
+
+      try {
+        if(algo === 'base64') {
+          res = encrypt ? btoa(text) : atob(text);
+        } else if (algo === 'rot13') {
+          res = text.replace(/[a-zA-Z]/g, c => String.fromCharCode((c <= 'Z' ? 90 : 122) >= (c = c.charCodeAt(0) + 13) ? c : c - 26));
+        } else if (algo === 'atbash') {
+          res = text.replace(/[a-z]/gi, c => {
+            const code = c.charCodeAt(0);
+            return (code >= 65 && code <= 90) ? String.fromCharCode(155 - code) : String.fromCharCode(219 - code);
+          });
+        } else if (algo === 'caesar') {
+          const shift = parseInt(keyStr) || 3;
+          const s = encrypt ? shift : -shift;
+          res = text.replace(/[a-zA-Z]/g, c => {
+            const base = c <= 'Z' ? 65 : 97;
+            return String.fromCharCode(((c.charCodeAt(0) - base + s) % 26 + 26) % 26 + base);
+          });
+        } else if (algo === 'vigenere') {
+          const key = keyStr.toUpperCase().replace(/[^A-Z]/g, '') || 'KEY';
+          let j = 0;
+          res = text.replace(/[a-zA-Z]/g, c => {
+            const base = c <= 'Z' ? 65 : 97;
+            const shift = key.charCodeAt(j % key.length) - 65;
+            const s = encrypt ? shift : -shift;
+            j++;
+            return String.fromCharCode(((c.charCodeAt(0) - base + s) % 26 + 26) % 26 + base);
+          });
+        }
+        teRes.innerText = res;
+      } catch(e) {
+        teRes.innerText = "Error: Invalid input for this cipher.";
+      }
+    }
+
+    // --- Tab 2: Hash Generator (Web Crypto API + Simulated MD5) ---
+    const hashInput = document.getElementById('hash-input');
+    const hashAlgo = document.getElementById('hash-algo');
+    const hashRes = document.getElementById('hash-res');
+    const hashPrev = document.getElementById('hash-prev');
+    const hashLen = document.getElementById('hash-len');
+    let lastHash = '';
+
+    // Simulated MD5 (just a deterministic 32-char hex string)
+    function simMD5(str) {
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0, ch; i < str.length; i++) {
+          ch = str.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1>>>16), 2246822507) ^ Math.imul(h2 ^ (h2>>>13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2>>>16), 2246822507) ^ Math.imul(h1 ^ (h1>>>13), 3266489909);
+      const hex = (4294967296 * (2097151 & h2) + (h1>>>0)).toString(16);
+      return (hex.padEnd(32, '0')).substring(0, 32);
+    }
+
+    async function generateHash() {
+      const text = hashInput.value;
+      const algo = hashAlgo.value;
+      let hex = '';
+
+      if (algo === 'MD5') {
+        hex = simMD5(text);
+      } else {
+        const msgUint8 = new TextEncoder().encode(text);
+        const hashBuffer = await crypto.subtle.digest(algo, msgUint8);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        hex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      hashLen.innerText = hex.length;
+      
+      // Avalanche effect visualization
+      if(lastHash && lastHash.length === hex.length && text.length > 0) {
+        let hl = '';
+        for(let i=0; i<hex.length; i++) {
+          if(hex[i] !== lastHash[i]) hl += `<span class="diff">${hex[i]}</span>`;
+          else hl += hex[i];
+        }
+        hashRes.innerHTML = hl;
+      } else {
+        hashRes.innerHTML = hex;
+      }
+      
+      hashPrev.innerText = lastHash;
+      if(text.length > 0) lastHash = hex; // Save current as prev for next keystroke
+    }
+
+    hashInput.addEventListener('input', generateHash);
+    hashAlgo.addEventListener('change', () => { lastHash = ''; generateHash(); });
+
+    // --- Tab 3: Password Generator ---
+    const pgLen = document.getElementById('pg-len');
+    const pgLenVal = document.getElementById('pg-len-val');
+    const pgUp = document.getElementById('pg-up');
+    const pgLow = document.getElementById('pg-low');
+    const pgNum = document.getElementById('pg-num');
+    const pgSym = document.getElementById('pg-sym');
+    
+    pgLen.addEventListener('input', e => { pgLenVal.innerText = e.target.value; });
+
+    function genPassStr() {
+      const length = parseInt(pgLen.value);
+      const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      const lower = "abcdefghijklmnopqrstuvwxyz";
+      const numbers = "0123456789";
+      const symbols = "!@#$%^&*()_+~`|}{[]:;?><,./-=";
+      
+      let charSet = "";
+      let poolSize = 0;
+      if(pgUp.checked) { charSet += upper; poolSize += 26; }
+      if(pgLow.checked) { charSet += lower; poolSize += 26; }
+      if(pgNum.checked) { charSet += numbers; poolSize += 10; }
+      if(pgSym.checked) { charSet += symbols; poolSize += 30; }
+      
+      if(charSet === "") {
+        charSet = lower; poolSize = 26;
+        pgLow.checked = true;
+      }
+
+      let pass = "";
+      const arr = new Uint32Array(length);
+      window.crypto.getRandomValues(arr);
+      
+      for(let i=0; i<length; i++) {
+        pass += charSet[arr[i] % charSet.length];
+      }
+      
+      const entropy = Math.floor(length * Math.log2(poolSize));
+      return { pass, entropy };
+    }
+
+    function runGenPass() {
+      const res = genPassStr();
+      document.getElementById('pg-res').innerText = res.pass;
+      document.getElementById('pg-bits').innerText = res.entropy;
+      
+      const fill = document.getElementById('pg-strength');
+      const stext = document.getElementById('pg-strength-text');
+      
+      if(res.entropy < 40) { fill.style.width='25%'; fill.style.background='var(--red)'; stext.innerText='Weak'; stext.style.color='var(--red)';}
+      else if(res.entropy < 70) { fill.style.width='50%'; fill.style.background='#ff9900'; stext.innerText='Moderate'; stext.style.color='#ff9900';}
+      else if(res.entropy < 100) { fill.style.width='75%'; fill.style.background='var(--green)'; stext.innerText='Strong'; stext.style.color='var(--green)';}
+      else { fill.style.width='100%'; fill.style.background='var(--cyan)'; stext.innerText='Unbreakable'; stext.style.color='var(--cyan)';}
+
+      const alts = document.getElementById('pg-alts');
+      alts.innerHTML = '';
+      for(let i=0; i<5; i++) {
+        const altP = genPassStr().pass;
+        alts.innerHTML += `<div class="alt-pass"><span>${altP}</span><button class="copy-btn" style="position:static;" onclick="navigator.clipboard.writeText('${altP.replace(/'/g, "\\'")}')">Copy</button></div>`;
+      }
+    }
+    document.getElementById('pg-gen').addEventListener('click', runGenPass);
+    runGenPass(); // initial
+
+    // --- Tab 4: AES Cipher Playground ---
+    const aesStepsDesc = [
+      "Plaintext is organized into a 4x4 matrix of bytes (state).",
+      "AddRoundKey: Each byte of the state is combined with a block of the round key using bitwise XOR.",
+      "SubBytes: A non-linear substitution step where each byte is replaced with another according to a lookup table (S-box).",
+      "ShiftRows: A transposition step where the last three rows of the state are shifted cyclically a certain number of steps.",
+      "MixColumns: A linear mixing operation which operates on the columns of the state, combining the four bytes in each column.",
+      "After 10, 12, or 14 rounds (depending on key size), the final ciphertext is produced."
+    ];
+    let currAesStep = 0;
+    
+    document.getElementById('aes-next').addEventListener('click', () => {
+      document.querySelectorAll('.aes-step').forEach(el => el.classList.remove('active'));
+      currAesStep++;
+      if(currAesStep > 6) currAesStep = 1;
+      
+      const stepEl = document.getElementById(`aes-${currAesStep}`);
+      stepEl.classList.add('active');
+      document.getElementById('aes-desc').innerText = aesStepsDesc[currAesStep-1];
+    });
+    
+    document.getElementById('aes-reset').addEventListener('click', () => {
+      document.querySelectorAll('.aes-step').forEach(el => el.classList.remove('active'));
+      currAesStep = 0;
+      document.getElementById('aes-desc').innerText = "Click 'Next Step' to begin the AES round visualization.";
+    });
+
+    // --- Tab 5: Encoding Converter ---
+    const encInput = document.getElementById('enc-input');
+    encInput.addEventListener('input', () => {
+      const text = encInput.value;
+      if(!text) {
+        document.getElementById('enc-ascii').innerText = '';
+        document.getElementById('enc-hex').innerText = '';
+        document.getElementById('enc-bin').innerText = '';
+        document.getElementById('enc-b64').innerText = '';
+        return;
+      }
+      
+      document.getElementById('enc-ascii').innerText = text; // assuming input is ascii
+      
+      let hex = '', bin = '';
+      for (let i = 0; i < text.length; i++) {
+        const h = text.charCodeAt(i).toString(16);
+        hex += h.padStart(2, '0') + ' ';
+        const b = text.charCodeAt(i).toString(2);
+        bin += b.padStart(8, '0') + ' ';
+      }
+      document.getElementById('enc-hex').innerText = hex;
+      document.getElementById('enc-bin').innerText = bin;
+      
+      try {
+        document.getElementById('enc-b64').innerText = btoa(text);
+      } catch(e) {
+        document.getElementById('enc-b64').innerText = "Invalid characters for Base64";
+      }
+    });
+
+    // --- Three.js Rotating Cryptographic Torus Knot ---
+    let scene, camera, renderer, knotGroup, shaderMat;
+    
+    // Shader to create the color wave: sin(position.x * 5.0 + time) cycling cyan -> purple -> white
+    const vertexShader = `
+      varying vec3 vPos;
+      void main() {
+        vPos = position;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `;
+    const fragmentShader = `
+      uniform float time;
+      varying vec3 vPos;
+      void main() {
+        float wave = sin(vPos.x * 5.0 + time) * 0.5 + 0.5;
+        // cyan: 0,1,1 | purple: 0.5, 0.3, 0.7 | white: 1,1,1
+        vec3 color;
+        if(wave < 0.5) {
+          color = mix(vec3(0.0, 0.96, 1.0), vec3(0.48, 0.36, 0.75), wave * 2.0); // Cyan to Purple
+        } else {
+          color = mix(vec3(0.48, 0.36, 0.75), vec3(1.0, 1.0, 1.0), (wave - 0.5) * 2.0); // Purple to White
+        }
+        gl_FragColor = vec4(color, 1.0);
+      }
+    `;
+
+    function initCrypto3D() {
+      const canvas = document.getElementById('crypto-canvas');
+      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setSize(window.innerWidth, 350);
+      
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(45, window.innerWidth / 350, 0.1, 100);
+      camera.position.z = 6;
+      camera.position.y = 0;
+
+      knotGroup = new THREE.Group();
+
+      shaderMat = new THREE.ShaderMaterial({
+        vertexShader,
+        fragmentShader,
+        uniforms: { time: { value: 0 } },
+        wireframe: true
+      });
+
+      const geo1 = new THREE.TorusKnotGeometry(1.2, 0.3, 200, 20);
+      const mesh1 = new THREE.Mesh(geo1, shaderMat);
+      knotGroup.add(mesh1);
+
+      const geo2 = new THREE.TorusKnotGeometry(2, 0.1, 100, 16);
+      const mat2 = new THREE.MeshBasicMaterial({ color: 0x1a1f2e, wireframe: true, transparent: true, opacity: 0.3 });
+      const mesh2 = new THREE.Mesh(geo2, mat2);
+      knotGroup.add(mesh2);
+
+      scene.add(knotGroup);
+
+      animateCrypto();
+    }
+
+    let cAnimId;
+    function animateCrypto() {
+      shaderMat.uniforms.time.value += 0.05;
+      
+      knotGroup.children[0].rotation.y += 0.005;
+      knotGroup.children[0].rotation.x += 0.002;
+      
+      knotGroup.children[1].rotation.y -= 0.003;
+      knotGroup.children[1].rotation.z -= 0.002;
+
+      renderer.render(scene, camera);
+      cAnimId = requestAnimationFrame(animateCrypto);
+    }
+
+    window.addEventListener('resize', () => {
+      if(camera && renderer) {
+        camera.aspect = window.innerWidth / 350;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, 350);
+      }
+    });
+
+    window.addEventListener('unload', () => {
+      cancelAnimationFrame(cAnimId);
+      if(scene) {
+        scene.traverse(object => {
+          if (object.geometry) object.geometry.dispose();
+          if (object.material) {
+            if (Array.isArray(object.material)) object.material.forEach(m => m.dispose());
+            else object.material.dispose();
+          }
+        });
+        renderer.dispose();
+      }
+    });
+
+    initCrypto3D();
+  </script>
+</body>
+</html>

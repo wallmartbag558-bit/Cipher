@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CipherShield - Cybersecurity Glossary">
+  <meta name="theme-color" content="#0d1117">
+  <title>CipherShield | Glossary</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Specific styles for Glossary */
+    .glossary-layout {
+      max-width: 1200px;
+      margin: 100px auto 50px auto;
+      padding: 0 20px;
+    }
+    
+    .search-container {
+      margin-bottom: 40px;
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      padding: 20px 20px 20px 50px;
+      font-size: 1.2rem;
+      background: var(--surface);
+      border: 1px solid rgba(0, 245, 255, 0.2);
+      border-radius: 12px;
+      color: #fff;
+      box-shadow: var(--shadow-pressed);
+      transition: 0.3s;
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 15px rgba(0, 245, 255, 0.2), var(--shadow-pressed);
+    }
+    .search-icon {
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.5rem;
+      color: var(--cyan);
+    }
+
+    .alpha-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin-bottom: 50px;
+    }
+    .alpha-btn {
+      width: 35px; height: 35px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--base);
+      color: #aaa;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: 'Fira Code';
+      box-shadow: var(--shadow-raised);
+      transition: 0.2s;
+    }
+    .alpha-btn:hover, .alpha-btn.active {
+      background: var(--cyan);
+      color: var(--base);
+    }
+    .alpha-btn:disabled {
+      opacity: 0.3; cursor: not-allowed; box-shadow: none;
+    }
+
+    .terms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 30px;
+    }
+    .term-card {
+      background: var(--card);
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-raised);
+      transition: 0.3s;
+    }
+    .term-card:hover { transform: translateY(-5px); border-color: rgba(0,245,255,0.3); }
+    
+    .term-title {
+      font-size: 1.4rem;
+      color: var(--cyan);
+      margin-bottom: 5px;
+      font-family: 'Fira Code';
+    }
+    .term-abbr {
+      font-size: 0.85rem;
+      color: var(--purple);
+      margin-bottom: 15px;
+      display: inline-block;
+      background: rgba(124, 92, 191, 0.1);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .term-def {
+      color: #ccc;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin-bottom: 15px;
+    }
+    .term-ex {
+      font-size: 0.85rem;
+      color: #888;
+      border-left: 2px solid #444;
+      padding-left: 10px;
+      font-style: italic;
+    }
+
+    .no-results {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 50px;
+      color: #888;
+      font-size: 1.2rem;
+    }
+
+  </style>
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <canvas id="cursor-trail"></canvas>
+
+  <nav>
+    <a href="index.html" class="brand-logo">
+      <svg viewBox="0 0 100 120" fill="none">
+        <defs>
+          <linearGradient id="shieldGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#00f5ff" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="#0099cc" stop-opacity="0.3" />
+          </linearGradient>
+          <filter id="glow2">
+            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+            <feMerge>
+              <feMergeNode in="coloredBlur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <path d="M50 5 L90 25 L90 70 L50 115 L10 70 L10 25 Z" fill="url(#shieldGrad2)" stroke="#00f5ff" stroke-width="2" filter="url(#glow2)"/>
+        <path d="M40 50 V 40 C 40 34 60 34 60 40 V 50 H 65 V 80 H 35 V 50 Z" fill="#1a1f2e" stroke="#00f5ff" stroke-width="2"/>
+      </svg>
+      CipherShield
+    </a>
+    <button class="hamburger">☰</button>
+    <ul class="nav-links">
+      <li class="nav-item"><a href="threats.html" class="nav-link">Threats</a></li>
+      <li class="nav-item"><a href="tools.html" class="nav-link">Tools</a></li>
+      <li class="nav-item">
+        <a href="learn.html" class="nav-link active">Learn</a>
+        <ul class="dropdown-menu">
+          <li><a href="learn.html" class="dropdown-item">Learning Hub</a></li>
+          <li><a href="glossary.html" class="dropdown-item">Glossary</a></li>
+          <li><a href="hygiene.html" class="dropdown-item">Cyber Hygiene</a></li>
+        </ul>
+      </li>
+      <li class="nav-item"><a href="news.html" class="nav-link">News</a></li>
+      <li class="nav-item"><a href="about.html" class="nav-link">About</a></li>
+    </ul>
+    <a href="scanner.html" class="btn-glow">Get Protected</a>
+  </nav>
+
+  <div class="glossary-layout">
+    <div style="text-align: center; margin-bottom: 40px;">
+      <h1 class="headline" style="font-size: 3rem;">Security Glossary</h1>
+      <p style="color: #ccc;">Decipher the complex jargon of cybersecurity.</p>
+    </div>
+
+    <div class="search-container">
+      <span class="search-icon">⚲</span>
+      <input type="text" id="search-input" class="search-input" placeholder="Search for terms, acronyms, or concepts...">
+    </div>
+
+    <div class="alpha-nav" id="alpha-nav">
+      <!-- Generated via JS -->
+    </div>
+
+    <div class="terms-grid" id="terms-grid">
+      <!-- Generated via JS -->
+    </div>
+  </div>
+
+  <script src="nav.js"></script>
+  <script>
+    const glossaryData = [
+      { t: "Advanced Persistent Threat", a: "APT", d: "A prolonged and targeted cyberattack in which an intruder gains access to a network and remains undetected for an extended period.", e: "Nation-state groups like APT29 frequently target government networks." },
+      { t: "Air Gap", a: "", d: "A security measure that involves isolating a computer or network and preventing it from establishing an external connection.", e: "Nuclear facility control systems are typically air-gapped." },
+      { t: "Asymmetric Encryption", a: "Public-Key Crypto", d: "A cryptographic system that uses pairs of keys: public keys which may be disseminated widely, and private keys which are known only to the owner.", e: "RSA is a common asymmetric encryption algorithm." },
+      { t: "Botnet", a: "", d: "A number of Internet-connected devices, each of which is running one or more bots, typically controlled by a single attacking party.", e: "The Mirai botnet launched massive DDoS attacks using compromised IoT devices." },
+      { t: "Buffer Overflow", a: "", d: "An anomaly where a program, while writing data to a buffer, overruns the buffer's boundary and overwrites adjacent memory locations.", e: "Attackers exploited a buffer overflow to inject malicious shellcode." },
+      { t: "Ciphertext", a: "", d: "Text that has been encrypted and is unreadable without the proper decryption key.", e: "The plaintext 'hello' became ciphertext 'U2FsdGVkX1...' after AES encryption." },
+      { t: "Command and Control", a: "C2", d: "The infrastructure (servers, domains) used by an attacker to communicate with and control compromised devices within a victim network.", e: "The malware routinely beacons out to its C2 server for instructions." },
+      { t: "Cross-Site Scripting", a: "XSS", d: "A vulnerability in which an attacker is able to inject malicious client-side scripts into web pages viewed by other users.", e: "A stored XSS attack in the forum comments allowed session hijacking." },
+      { t: "Cryptojacking", a: "", d: "The unauthorized use of someone else's computer to mine cryptocurrency.", e: "CPU usage spiked to 100% due to a cryptojacking script embedded in a compromised website." },
+      { t: "Dark Web", a: "", d: "A part of the World Wide Web that is only accessible by means of special software (like Tor), allowing users and operators to remain anonymous.", e: "Stolen credit card batches were found for sale on a Dark Web marketplace." },
+      { t: "Denial-of-Service", a: "DoS / DDoS", d: "A cyber-attack in which the perpetrator seeks to make a machine or network resource unavailable to its intended users by temporarily or indefinitely disrupting services.", e: "The website went offline following a 500 Gbps DDoS attack." },
+      { t: "Endpoint Detection and Response", a: "EDR", d: "Integrated endpoint security solutions that combine real-time continuous monitoring and collection of endpoint data with rules-based automated response.", e: "The EDR solution automatically isolated the infected laptop from the corporate network." },
+      { t: "Firewall", a: "", d: "A network security system that monitors and controls incoming and outgoing network traffic based on predetermined security rules.", e: "The firewall blocked all inbound traffic on port 23." },
+      { t: "Hash Function", a: "", d: "Any function that can be used to map data of arbitrary size to fixed-size values. Slightest change in input drastically changes the output.", e: "SHA-256 generated a unique hash for the downloaded file to verify its integrity." },
+      { t: "Honeypot", a: "", d: "A computer security mechanism set to detect, deflect, or, in some manner, counteract attempts at unauthorized use of information systems.", e: "The attackers wasted days trying to exfiltrate fake data from the honeypot." },
+      { t: "Incident Response", a: "IR", d: "An organized approach to addressing and managing the aftermath of a security breach or cyberattack.", e: "The IR team worked through the night to contain the ransomware outbreak." },
+      { t: "Injection Attack", a: "SQLi", d: "A broad class of vectors that allow an attacker to supply untrusted input to a program, which gets processed by an interpreter as part of a command or query.", e: "An SQL Injection allowed the attacker to dump the entire user database." },
+      { t: "Keylogger", a: "", d: "A type of surveillance software that has the capability to record every keystroke you make to a log file.", e: "The keylogger captured the CEO's master password." },
+      { t: "Lateral Movement", a: "", d: "Techniques that cyber attackers, or 'threat actors', use to progressively move through a network as they search for the key data and assets that are ultimately their target.", e: "After phishing a receptionist, the attacker used lateral movement to reach the domain controller." },
+      { t: "Malware", a: "", d: "Software that is intentionally designed to cause disruption to a computer, server, client, or computer network, leak private information, gain unauthorized access to information or systems.", e: "Ransomware and trojans are types of malware." },
+      { t: "Man-in-the-Middle", a: "MitM", d: "An attack where the attacker secretly relays and possibly alters the communications between two parties who believe they are directly communicating with each other.", e: "Using public Wi-Fi without a VPN exposes you to MitM attacks." },
+      { t: "Multi-Factor Authentication", a: "MFA / 2FA", d: "An electronic authentication method in which a user is granted access to a website or application only after successfully presenting two or more pieces of evidence (or factors) to an authentication mechanism.", e: "MFA blocked the login attempt even though the attacker had the correct password." },
+      { t: "Penetration Testing", a: "Pen Test", d: "An authorized simulated cyberattack on a computer system, performed to evaluate the security of the system.", e: "The annual pen test revealed three high-severity vulnerabilities in the web app." },
+      { t: "Phishing", a: "", d: "The fraudulent attempt to obtain sensitive information such as usernames, passwords and credit card details by disguising oneself as a trustworthy entity in an electronic communication.", e: "Employees fell for a phishing email claiming to be from HR." },
+      { t: "Privilege Escalation", a: "", d: "The act of exploiting a bug, design flaw or configuration oversight in an operating system or software application to gain elevated access to resources.", e: "The attacker used a local privilege escalation exploit to gain root access." },
+      { t: "Ransomware", a: "", d: "A type of malware from cryptovirology that threatens to publish the victim's data or perpetually block access to it unless a ransom is paid.", e: "WannaCry was a devastating global ransomware worm." },
+      { t: "Rootkit", a: "", d: "A collection of computer software, typically malicious, designed to enable access to a computer or an area of its software that is not otherwise allowed and often masks its existence.", e: "The rootkit hid the malicious processes from the task manager." },
+      { t: "Social Engineering", a: "", d: "The psychological manipulation of people into performing actions or divulging confidential information.", e: "The hacker used social engineering to convince IT support to reset a password." },
+      { t: "Spear Phishing", a: "", d: "An email or electronic communications scam targeted towards a specific individual, organization or business.", e: "The CFO received a spear phishing email containing personal details gathered from LinkedIn." },
+      { t: "Spoofing", a: "", d: "A situation in which a person or program successfully identifies as another by falsifying data, to gain an illegitimate advantage.", e: "IP spoofing was used to bypass the firewall's IP filtering rules." },
+      { t: "Steganography", a: "", d: "The practice of concealing a file, message, image, or video within another file, message, image, or video.", e: "The malware C2 instructions were hidden inside a harmless-looking JPEG image via steganography." },
+      { t: "Symmetric Encryption", a: "", d: "Algorithms for cryptography that use the same cryptographic keys for both encryption of plaintext and decryption of ciphertext.", e: "AES is a widely used symmetric encryption standard." },
+      { t: "Threat Intelligence", a: "CTI", d: "Data that is collected, processed, and analyzed to understand a threat actor's motives, targets, and attack behaviors.", e: "The CTI feed automatically updated the firewall with known malicious IPs." },
+      { t: "Trojan Horse", a: "Trojan", d: "Any malware which misleads users of its true intent. The term is derived from the Ancient Greek story of the deceptive Trojan Horse.", e: "The user thought they downloaded a game, but it was a banking trojan." },
+      { t: "Virtual Private Network", a: "VPN", d: "Extends a private network across a public network and enables users to send and receive data across shared or public networks as if their computing devices were directly connected to the private network.", e: "Remote employees must use the corporate VPN to access internal resources." },
+      { t: "Vulnerability", a: "Vuln", d: "A weakness which can be exploited by a threat actor, such as an attacker, to cross privilege boundaries within a computer system.", e: "Unpatched software is a common vulnerability." },
+      { t: "Worm", a: "", d: "A standalone malware computer program that replicates itself in order to spread to other computers. Often, it uses a computer network to spread itself, relying on security failures on the target computer to access it.", e: "Unlike a virus, a worm does not need to attach itself to an existing program." },
+      { t: "Zero-Day", a: "0-day", d: "A computer-software vulnerability that is unknown to those who should be interested in mitigating the vulnerability. Until the vulnerability is mitigated, hackers can exploit it to adversely affect computer programs, data, additional computers or a network.", e: "The APT group utilized a zero-day exploit in the browser to compromise victims." },
+      { t: "Zero Trust", a: "ZTA", d: "A strategic initiative that helps prevent successful data breaches by eliminating the concept of trust from an organization's network architecture.", e: "Implementing Zero Trust means verifying every request as though it originates from an open network." }
+    ].sort((a,b) => a.t.localeCompare(b.t));
+
+    const grid = document.getElementById('terms-grid');
+    const alphaNav = document.getElementById('alpha-nav');
+    const searchInput = document.getElementById('search-input');
+
+    // Init Alphabet Nav
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split('');
+    const activeLetters = new Set(glossaryData.map(d => d.t[0].toUpperCase()));
+    
+    // Add "All" button
+    const allBtn = document.createElement('button');
+    allBtn.className = 'alpha-btn active';
+    allBtn.innerText = 'All';
+    allBtn.onclick = () => filterByLetter('All');
+    alphaNav.appendChild(allBtn);
+
+    letters.forEach(letter => {
+      const btn = document.createElement('button');
+      btn.className = 'alpha-btn';
+      btn.innerText = letter;
+      if(!activeLetters.has(letter)) btn.disabled = true;
+      btn.onclick = () => filterByLetter(letter);
+      alphaNav.appendChild(btn);
+    });
+
+    function renderTerms(data) {
+      grid.innerHTML = '';
+      if(data.length === 0) {
+        grid.innerHTML = '<div class="no-results">No terms found. Try a different search.</div>';
+        return;
+      }
+      
+      data.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'term-card neu-raised';
+        div.innerHTML = `
+          <h3 class="term-title">${item.t}</h3>
+          ${item.a ? `<span class="term-abbr">${item.a}</span>` : ''}
+          <p class="term-def">${item.d}</p>
+          <div class="term-ex">Example: ${item.e}</div>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    function filterByLetter(letter) {
+      document.querySelectorAll('.alpha-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+      searchInput.value = ''; // clear search
+      
+      if(letter === 'All') {
+        renderTerms(glossaryData);
+      } else {
+        const filtered = glossaryData.filter(d => d.t.toUpperCase().startsWith(letter));
+        renderTerms(filtered);
+      }
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      const term = e.target.value.toLowerCase();
+      document.querySelectorAll('.alpha-btn').forEach(b => b.classList.remove('active')); // deselect letters
+      
+      const filtered = glossaryData.filter(d => 
+        d.t.toLowerCase().includes(term) || 
+        d.d.toLowerCase().includes(term) || 
+        (d.a && d.a.toLowerCase().includes(term))
+      );
+      renderTerms(filtered);
+    });
+
+    // Initial render
+    renderTerms(glossaryData);
+
+  </script>
+</body>
+</html>
