@@ -1,20 +1,20 @@
-const CACHE_NAME = 'cipher-pwa-v3';
+const CACHE_NAME = 'cipher-pwa-v4';
 const urlsToCache = [
-  '/',
-  '/index.html',
-  '/tools.html',
-  '/learn.html',
-  '/news.html',
-  '/about.html',
-  '/scanner.html',
-  '/threats.html',
-  '/encryption.html',
-  '/generator.html',
-  '/style.css',
-  '/nav.js',
-  '/three.min.js',
-  '/icon-192.png',
-  '/icon-512.png',
+  './',
+  './index.html',
+  './tools.html',
+  './learn.html',
+  './news.html',
+  './about.html',
+  './scanner.html',
+  './threats.html',
+  './encryption.html',
+  './generator.html',
+  './style.css',
+  './nav.js?v=10',
+  './three.min.js',
+  './icon-192.png',
+  './icon-512.png',
   'https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@300;400;600&display=swap'
 ];
 

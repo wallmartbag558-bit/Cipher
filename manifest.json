@@ -2,7 +2,7 @@
   "name": "CipherShield",
   "short_name": "Cipher",
   "description": "Advanced Cybersecurity Platform & Utilities",
-  "start_url": "/index.html",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0a101f",
   "theme_color": "#0d1117",
@@ -23,35 +23,35 @@
       "name": "Security Tools",
       "short_name": "Tools",
       "description": "Browse all security tools",
-      "url": "/tools.html",
+      "url": "./tools.html",
       "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "Vulnerability Scanner",
       "short_name": "Scanner",
       "description": "Scan for vulnerabilities",
-      "url": "/scanner.html",
+      "url": "./scanner.html",
       "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "Encryption Lab",
       "short_name": "Encrypt",
       "description": "Encrypt and hash data",
-      "url": "/encryption.html",
+      "url": "./encryption.html",
       "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "Password Generator",
       "short_name": "Passwords",
       "description": "Generate secure passwords",
-      "url": "/generator.html",
+      "url": "./generator.html",
       "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "Threat Encyclopedia",
       "short_name": "Threats",
       "description": "Learn about cyber threats",
-      "url": "/threats.html",
+      "url": "./threats.html",
       "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
     }
   ]
